@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { useRouter } from "next/navigation";
 import { Modal } from "@/components/Modal";
 import { Avatar } from "@/components/Avatar";
-import { safeImageUrl } from "@/lib/sanitize";
+import { safeImageUrl } from "@/lib/safe";
 import {
   addGalleryComment,
   addGalleryItem,

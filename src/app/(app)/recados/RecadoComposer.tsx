@@ -1,124 +1,89 @@
 "use client";
 
-// RecadoComposer — composer de recados com editor simples (contenteditable).
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { enviarRecado } from "./actions";
 
 export function RecadoComposer({
-  receiverId,
-  receiverName,
-  friends,
+  para,
+  paraNome,
+  amigos,
 }: {
-  receiverId?: string;
-  receiverName?: string;
-  friends: { id: string; name: string }[];
+  para?: string;
+  paraNome?: string;
+  amigos: { id: string; name: string }[];
 }) {
   const router = useRouter();
-  const [content, setContent] = useState("");
-  const [selectedId, setSelectedId] = useState(receiverId || "");
-  const [busy, setBusy] = useState(false);
-  const editorRef = useRef<HTMLDivElement>(null);
+  const editor = useRef<HTMLDivElement>(null);
+  const [destino, setDestino] = useState(para ?? "");
+  const [msg, setMsg] = useState<{ tipo: "erro" | "ok"; texto: string } | null>(null);
+  const [pendente, start] = useTransition();
 
-  function runCmd(cmd: string, val?: string) {
-    editorRef.current?.focus();
-    if (cmd === "createLink") {
-      const url = window.prompt("Endereço do link:", "https://");
-      if (url) document.execCommand("createLink", false, url);
-    } else if (cmd === "formatBlock") {
-      document.execCommand("formatBlock", false, val);
-    } else {
-      document.execCommand(cmd, false, undefined);
-    }
-    if (editorRef.current) setContent(editorRef.current.innerHTML);
-  }
-
-  async function send() {
-    if (busy) return;
-    const target = selectedId || friends[0]?.id;
-    if (!target) return;
-    if (!content.trim() || content === "<br>") {
-      alert("Escreva uma mensagem.");
+  function cmd(c: string) {
+    editor.current?.focus();
+    if (c === "createLink") {
+      const url = window.prompt("Endereço do link (https://…):", "https://");
+      if (url && /^https?:\/\//i.test(url)) document.execCommand("createLink", false, url);
       return;
     }
-    setBusy(true);
-    const supabase = createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
-    const { error } = await supabase
-      .from("recados")
-      .insert([{ sender_id: user.id, receiver_id: target, content }]);
-    if (error) {
-      alert("Erro ao enviar recado: " + error.message);
-    } else {
-      if (editorRef.current) editorRef.current.innerHTML = "";
-      setContent("");
-      alert("Recado enviado!");
-      router.refresh();
-    }
-    setBusy(false);
+    document.execCommand(c, false);
   }
 
-  const needsSelect = !receiverId;
+  function enviar(e: React.FormEvent) {
+    e.preventDefault();
+    const html = editor.current?.innerHTML ?? "";
+    start(async () => {
+      const r = await enviarRecado(destino, html);
+      if (r.error) return setMsg({ tipo: "erro", texto: r.error });
+      if (editor.current) editor.current.innerHTML = "";
+      setMsg({ tipo: "ok", texto: "Recado enviado!" });
+      router.refresh();
+    });
+  }
 
   return (
-    <div className="modal" style={{ margin: "0 0 1.5rem", maxWidth: "100%", maxHeight: "none", animation: "none" }}>
-      <h3 style={{ marginBottom: "1rem", fontFamily: "var(--font-serif)", fontSize: "1.4rem" }}>
-        {receiverName ? `Recado para ${receiverName}` : "Novo recado"}
-      </h3>
+    <form className="panel" onSubmit={enviar}>
+      <h2 className="panel-title">{paraNome ? `Recado para ${paraNome}` : "Novo recado"}</h2>
 
-      {needsSelect && (
+      {!para && (
         <div className="form-group">
-          <label className="form-label">Para</label>
-          <select className="form-input" value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
-            {friends.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name}
-              </option>
+          <label className="form-label" htmlFor="recado-para">Para</label>
+          <select id="recado-para" className="form-input" value={destino} onChange={(e) => setDestino(e.target.value)} required>
+            <option value="" disabled>Escolha um amigo</option>
+            {amigos.map((a) => (
+              <option key={a.id} value={a.id}>{a.name}</option>
             ))}
           </select>
         </div>
       )}
 
-      <input type="hidden" name="receiver_id" value={selectedId} />
-
-      <div className="form-group">
-        <label className="form-label">Mensagem</label>
-        <div className="toolbar">
-          <button type="button" className="tool-btn" onClick={() => runCmd("bold")}>
-            <b>B</b>
-          </button>
-          <button type="button" className="tool-btn" onClick={() => runCmd("italic")}>
-            <i>I</i>
-          </button>
-          <button type="button" className="tool-btn" onClick={() => runCmd("underline")}>
-            <u>U</u>
-          </button>
-          <div className="tool-divider" />
-          <button type="button" className="tool-btn" onClick={() => runCmd("insertUnorderedList")}>
-            • Lista
-          </button>
-          <button type="button" className="tool-btn" onClick={() => runCmd("createLink")}>
-            🔗 Link
-          </button>
-        </div>
-        <div
-          ref={editorRef}
-          className="recado-composer-input"
-          contentEditable
-          suppressContentEditableWarning
-          data-placeholder="Escreva seu recado..."
-          onInput={(e) => setContent((e.target as HTMLDivElement).innerHTML)}
-        />
+      <div className="toolbar" role="toolbar" aria-label="Formatação">
+        <button type="button" className="tool-btn" onClick={() => cmd("bold")} aria-label="Negrito"><b>B</b></button>
+        <button type="button" className="tool-btn" onClick={() => cmd("italic")} aria-label="Itálico"><i>I</i></button>
+        <button type="button" className="tool-btn" onClick={() => cmd("underline")} aria-label="Sublinhado"><u>U</u></button>
+        <div className="tool-divider" />
+        <button type="button" className="tool-btn" onClick={() => cmd("insertUnorderedList")}>• Lista</button>
+        <button type="button" className="tool-btn" onClick={() => cmd("createLink")}>Link</button>
       </div>
+      <div
+        ref={editor}
+        className="recado-composer-input"
+        contentEditable={!pendente}
+        suppressContentEditableWarning
+        role="textbox"
+        aria-multiline="true"
+        aria-label="Mensagem"
+        data-placeholder="Escreva seu recado…"
+        onInput={() => msg && setMsg(null)}
+      />
+
+      {msg && <p className={msg.tipo === "erro" ? "auth-error" : "auth-success"} role="status">{msg.texto}</p>}
 
       <div className="edit-actions">
-        <button className="btn btn-primary" style={{ width: "auto" }} onClick={send} disabled={busy}>
-          {busy ? "Enviando..." : "Enviar"}
+        <button className="btn btn-primary btn-inline" type="submit" disabled={pendente}>
+          {pendente ? "Enviando…" : "Enviar"}
         </button>
       </div>
-    </div>
+    </form>
   );
 }

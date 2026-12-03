@@ -1,4 +1,4 @@
-import { safeImageUrl } from "@/lib/sanitize";
+import { safeImageUrl } from "@/lib/safe";
 
 // Avatar reutilizável: foto (só URLs https) ou a inicial do nome em Cormorant Garamond.
 

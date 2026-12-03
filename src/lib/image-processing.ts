@@ -63,3 +63,22 @@ export function processGalleryImage(file: File, maxSize = 3 * 1024 * 1024): Prom
     reader.readAsDataURL(file);
   });
 }
+
+/**
+ * Reduz a imagem para no máximo `lado` px no maior lado, sem cortar,
+ * e converte para JPEG. GIFs passam direto (para manter a animação).
+ */
+export async function reduzirImagem(file: File, lado = 1600): Promise<File> {
+  if (file.type === "image/gif") return file;
+  if (!file.type.startsWith("image/")) throw new Error("Envie um arquivo de imagem válido.");
+  const bitmap = await createImageBitmap(file);
+  const escala = Math.min(1, lado / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * escala);
+  canvas.height = Math.round(bitmap.height * escala);
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", 0.85));
+  if (!blob) throw new Error("Falha ao processar a imagem.");
+  return new File([blob], "imagem.jpg", { type: "image/jpeg" });
+}

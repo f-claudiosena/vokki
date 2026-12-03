@@ -4,7 +4,7 @@
 // index.html original, com pré-visualização e salvamento em localStorage.
 import { useEffect, useState } from "react";
 import { Modal } from "./Modal";
-import { safeHexColor } from "@/lib/sanitize";
+import { safeHexColor } from "@/lib/safe";
 
 type ThemeId = "default" | "gothic" | "naruto" | "grifinoria" | "sonserina" | "custom";
 

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ensureProfile } from "@/lib/profile";
+import { contarNovidades } from "@/lib/notificacoes";
 import { signOut } from "./actions";
 import { BellIcon } from "@/components/Icons";
 import { Avatar } from "@/components/Avatar";
@@ -10,7 +11,7 @@ import { LastSeen } from "@/components/LastSeen";
 import { ThemeApplier } from "@/components/ThemeManager";
 
 // Envolve todas as páginas logadas. Roda no servidor: garante o perfil uma vez
-// e conta as notificações pendentes (pedidos de amizade).
+// e conta as novidades do sino (pedidos, recados e comentários).
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -18,11 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const profile = await ensureProfile(supabase, user);
 
-  const { count: pendentes } = await supabase
-    .from("friends")
-    .select("id", { count: "exact", head: true })
-    .eq("addressee_id", user.id)
-    .eq("status", "pending");
+  const pendentes = await contarNovidades(supabase, user.id);
 
   return (
     <div className="app-root">
@@ -32,8 +29,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Link href="/inicio" className="app-brand" aria-label="Vokki — início">Vokki</Link>
         <TopTabs />
         <div className="user-mini">
-          <Link href="/amigos" className="notif-btn"
-            aria-label={pendentes ? `${pendentes} pedido(s) de amizade` : "Notificações"}>
+          <Link href="/notificacoes" className="notif-btn"
+            aria-label={pendentes ? `Notificações: ${pendentes} nova(s)` : "Notificações"}>
             <BellIcon size={22} />
             {pendentes ? <span className="notif-count">{pendentes > 9 ? "9+" : pendentes}</span> : null}
           </Link>

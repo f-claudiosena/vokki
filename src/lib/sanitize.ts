@@ -57,18 +57,5 @@ export function stripHTML(html: string | null | undefined): string {
   return sanitizeHtml(String(html), { allowedTags: [], allowedAttributes: {} }).replace(/\s+/g, " ").trim();
 }
 
-/** Aceita só URLs https (imagens vindas do Storage) — evita injeção em src/url(). */
-export function safeImageUrl(url: string | null | undefined): string | null {
-  if (!url) return null;
-  try {
-    const u = new URL(url);
-    return u.protocol === "https:" ? u.toString() : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Aceita só cores hex (#rgb / #rrggbb) — usada em temas e cor da comunidade. */
-export function safeHexColor(cor: string | null | undefined, padrao = "#a8893f"): string {
-  return cor && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(cor) ? cor : padrao;
-}
+// Helpers leves (sem sanitize-html), seguros para o navegador.
+export { safeImageUrl, safeHexColor } from "./safe";

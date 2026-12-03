@@ -1,124 +1,117 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/format";
-import { acceptFriend } from "./actions";
 import { Avatar } from "@/components/Avatar";
+import { FriendButton } from "@/components/FriendButton";
+
+export const metadata = { title: "Amigos · Vokki" };
+
+type Pessoa = { id: string; name: string; avatar_url: string | null };
 
 export default async function AmigosPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+  const me = user!.id;
 
-  const { data: friendships } = await supabase
+  const { data: linhas } = await supabase
     .from("friends")
-    .select("*")
-    .or(`requester_id.eq.${user!.id},addressee_id.eq.${user!.id}`);
+    .select("id, requester_id, addressee_id, status, created_at")
+    .or(`requester_id.eq.${me},addressee_id.eq.${me}`)
+    .order("created_at", { ascending: false });
 
-  const friends: { id: string; name: string; avatar_url: string | null; created_at: string }[] = [];
-  const pending: { id: string; requester_id: string; name: string; avatar_url: string | null }[] = [];
+  const outroDe = (l: { requester_id: string; addressee_id: string }) =>
+    l.requester_id === me ? l.addressee_id : l.requester_id;
 
-  const allProfileIds = new Set<string>();
-  (friendships || []).forEach((f) => {
-    const isRequester = f.requester_id === user!.id;
-    const friendId = isRequester ? f.addressee_id : f.requester_id;
-    if (friendId) allProfileIds.add(friendId);
-  });
-
-  const profilesMap: Record<string, { name: string; avatar_url: string | null }> = {};
-  if (allProfileIds.size > 0) {
-    const { data: profilesData } = await supabase
-      .from("profiles")
-      .select("id, name, avatar_url")
-      .in("id", Array.from(allProfileIds));
-    (profilesData || []).forEach((p) => {
-      profilesMap[p.id] = p;
-    });
+  const ids = [...new Set((linhas ?? []).map(outroDe))];
+  const pessoas = new Map<string, Pessoa>();
+  if (ids.length) {
+    const { data } = await supabase.from("profiles").select("id, name, avatar_url").in("id", ids);
+    (data ?? []).forEach((p) => pessoas.set(p.id, p));
   }
 
-  (friendships || []).forEach((f) => {
-    const isRequester = f.requester_id === user!.id;
-    const friendId = isRequester ? f.addressee_id : f.requester_id;
-    const friendProfile = profilesMap[friendId] || { name: "Usuário", avatar_url: null };
-
-    if (f.status === "accepted") {
-      friends.push({
-        id: friendId,
-        name: friendProfile.name,
-        avatar_url: friendProfile.avatar_url,
-        created_at: f.created_at,
-      });
-    } else if (f.status === "pending" && !isRequester) {
-      pending.push({
-        id: f.id,
-        requester_id: f.requester_id,
-        name: friendProfile.name,
-        avatar_url: friendProfile.avatar_url,
-      });
+  // Remove duplicatas antigas: uma entrada por pessoa, priorizando "amigos".
+  const amigos = new Map<string, { pessoa: Pessoa; desde: string }>();
+  const recebidos: { id: string; pessoa: Pessoa; em: string }[] = [];
+  const enviados: { id: string; pessoa: Pessoa; em: string }[] = [];
+  for (const l of linhas ?? []) {
+    const pessoa = pessoas.get(outroDe(l));
+    if (!pessoa) continue;
+    if (l.status === "accepted") {
+      if (!amigos.has(pessoa.id)) amigos.set(pessoa.id, { pessoa, desde: l.created_at });
     }
-  });
+  }
+  for (const l of linhas ?? []) {
+    const pessoa = pessoas.get(outroDe(l));
+    if (!pessoa || l.status !== "pending" || amigos.has(pessoa.id)) continue;
+    if (l.addressee_id === me) recebidos.push({ id: l.id, pessoa, em: l.created_at });
+    else enviados.push({ id: l.id, pessoa, em: l.created_at });
+  }
+  const lista = [...amigos.values()].sort((a, b) => a.pessoa.name.localeCompare(b.pessoa.name, "pt-BR"));
 
   return (
     <div>
       <div className="view-header">
-        <div className="view-title">Amigos</div>
-        <div className="view-subtitle">
-          {friends.length} {friends.length === 1 ? "amigo" : "amigos"}
+        <div>
+          <div className="view-title">Amigos</div>
+          <div className="view-subtitle">
+            {lista.length} {lista.length === 1 ? "amigo" : "amigos"}
+          </div>
         </div>
       </div>
 
-      {pending.length > 0 && (
-        <div style={{ marginBottom: "2rem" }}>
-          <div className="view-subtitle" style={{ marginBottom: "1rem" }}>
-            Solicitações pendentes
-          </div>
-          {pending.map((p) => (
-            <div
-              className="friend-card"
-              key={p.id}
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: "0.75rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                <Avatar src={p.avatar_url} name={p.name} size={52} />
-                <span className="friend-name">{p.name}</span>
-              </div>
-              <form action={acceptFriend.bind(null, p.id)}>
-                <button
-                  className="btn btn-primary"
-                  style={{ width: "auto", padding: "0.4rem 0.8rem", fontSize: "0.7rem" }}
-                >
-                  Aceitar
-                </button>
-              </form>
+      {recebidos.length > 0 && (
+        <section className="section-block" aria-labelledby="t-recebidos">
+          <h2 className="section-label" id="t-recebidos">Pedidos recebidos</h2>
+          {recebidos.map((p) => (
+            <div className="person-row" key={p.id}>
+              <Link href={`/perfil/${p.pessoa.id}`} className="person-row-main">
+                <Avatar src={p.pessoa.avatar_url} name={p.pessoa.name} size={44} />
+                <span>
+                  <span className="person-row-name">{p.pessoa.name}</span>
+                  <span className="person-row-meta">pediu em {formatDate(p.em)}</span>
+                </span>
+              </Link>
+              <FriendButton outro={p.pessoa.id} status="recebido" pedidoId={p.id} />
             </div>
           ))}
-        </div>
+        </section>
       )}
 
-      {friends.length === 0 ? (
+      {enviados.length > 0 && (
+        <section className="section-block" aria-labelledby="t-enviados">
+          <h2 className="section-label" id="t-enviados">Pedidos enviados</h2>
+          {enviados.map((p) => (
+            <div className="person-row" key={p.id}>
+              <Link href={`/perfil/${p.pessoa.id}`} className="person-row-main">
+                <Avatar src={p.pessoa.avatar_url} name={p.pessoa.name} size={44} />
+                <span>
+                  <span className="person-row-name">{p.pessoa.name}</span>
+                  <span className="person-row-meta">aguardando resposta</span>
+                </span>
+              </Link>
+              <FriendButton outro={p.pessoa.id} status="enviado" pedidoId={p.id} />
+            </div>
+          ))}
+        </section>
+      )}
+
+      {lista.length === 0 ? (
         <div className="empty-state">
           <h3>Você ainda não tem amigos</h3>
-          <p>
-            Encontre pessoas pelo perfil delas e envie um pedido de amizade para
-            começar a compartilhar.
-          </p>
+          <p>Use a busca para encontrar pessoas e envie um pedido de amizade pelo perfil delas.</p>
         </div>
       ) : (
-        <div className="friends-list">
-          {friends.map((f) => (
-            <Link key={f.id} href={`/perfil/${f.id}`} className="friend-card">
-              <Avatar src={f.avatar_url} name={f.name} size={60} />
-              <div className="friend-name">{f.name}</div>
-              <div className="friend-since">Amigos desde {formatDate(f.created_at)}</div>
-            </Link>
-          ))}
-        </div>
+        <section aria-label="Lista de amigos">
+          <div className="friends-list">
+            {lista.map(({ pessoa, desde }) => (
+              <Link key={pessoa.id} href={`/perfil/${pessoa.id}`} className="friend-card">
+                <Avatar src={pessoa.avatar_url} name={pessoa.name} size={60} />
+                <div className="friend-name">{pessoa.name}</div>
+                <div className="friend-since">desde {formatDate(desde)}</div>
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

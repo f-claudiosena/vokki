@@ -1,74 +1,44 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { sanitizeHTML } from "@/lib/sanitize";
 import { formatDate } from "@/lib/format";
-import { RecadoComposer } from "./RecadoComposer";
+import { friendIds, UUID } from "@/lib/friends";
 import { Avatar } from "@/components/Avatar";
+import { RecadoComposer } from "./RecadoComposer";
+import { ApagarRecado } from "./ApagarRecado";
 
-type SearchParams = Promise<{ para?: string }>;
+export const metadata = { title: "Recados · Vokki" };
 
-export default async function RecadosPage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  const { para } = await searchParams;
+type Pessoa = { name: string; avatar_url: string | null };
+const um = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
+
+export default async function RecadosPage({ searchParams }: { searchParams: Promise<{ para?: string; aba?: string }> }) {
+  const { para: paraBruto, aba } = await searchParams;
+  const enviados = aba === "enviados";
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+  const me = user!.id;
+  const para = paraBruto && UUID.test(paraBruto) && paraBruto !== me ? paraBruto : undefined;
 
-  const { data: recados } = await supabase
-    .from("recados")
-    .select(
-      `*,
-       sender:profiles!recados_sender_id_fkey(name, avatar_url),
-       receiver:profiles!recados_receiver_id_fkey(name, avatar_url)`
-    )
-    .or(`sender_id.eq.${user!.id},receiver_id.eq.${user!.id}`)
-    .order("created_at", { ascending: false });
-
-  // Busca amigos para o seletor do composer
-  const { data: friendships } = await supabase
-    .from("friends")
-    .select("*")
-    .or(`requester_id.eq.${user!.id},addressee_id.eq.${user!.id}`)
-    .eq("status", "accepted");
-
-  const friendIds = (friendships || []).map((f) =>
-    f.requester_id === user!.id ? f.addressee_id : f.requester_id
-  );
-
-  let friends: { id: string; name: string }[] = [];
-  if (friendIds.length > 0) {
-    const { data: friendProfiles } = await supabase
-      .from("profiles")
-      .select("id, name")
-      .in("id", friendIds);
-    friends = (friendProfiles || []).map((p) => ({ id: p.id, name: p.name }));
-  }
-
-  // Se veio ?para=, resolve o nome do destinatário
-  let receiverName: string | undefined;
-  if (para) {
-    const { data: target } = await supabase
-      .from("profiles")
-      .select("name")
-      .eq("id", para)
-      .maybeSingle();
-    receiverName = target?.name;
-  }
-
-  const showComposer = para ? !!receiverName : friends.length > 0;
-
-  const recadosList = (recados || []).map((r) => {
-    const sender = Array.isArray(r.sender) ? r.sender[0] : r.sender;
-    const receiver = Array.isArray(r.receiver) ? r.receiver[0] : r.receiver;
-    const isReceived = r.receiver_id === user!.id;
-    const other = isReceived ? sender : receiver;
-    const otherName = other?.name || "Usuário";
-    const label = isReceived ? "De" : "Para";
-    return { r, other, otherName, label, isReceived };
-  });
+  const ids = await friendIds(supabase, me);
+  const [{ data: recados, error }, { data: amigos }, { data: alvo }] = await Promise.all([
+    supabase
+      .from("recados")
+      .select(
+        `id, content, created_at, sender_id, receiver_id,
+         sender:profiles!recados_sender_id_fkey(name, avatar_url),
+         receiver:profiles!recados_receiver_id_fkey(name, avatar_url)`
+      )
+      .eq(enviados ? "sender_id" : "receiver_id", me)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    ids.length
+      ? supabase.from("profiles").select("id, name").in("id", ids).order("name")
+      : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+    para
+      ? supabase.from("profiles").select("name").eq("id", para).maybeSingle()
+      : Promise.resolve({ data: null as { name: string } | null }),
+  ]);
 
   return (
     <div>
@@ -76,52 +46,50 @@ export default async function RecadosPage({
         <div className="view-title">Recados</div>
       </div>
 
-      {showComposer && (
-        <RecadoComposer receiverId={para} receiverName={receiverName} friends={friends} />
-      )}
+      {(para && alvo) || amigos?.length ? (
+        <RecadoComposer
+          key={para ?? "livre"}
+          para={para && alvo ? para : undefined}
+          paraNome={alvo?.name}
+          amigos={amigos ?? []}
+        />
+      ) : null}
 
-      <div className="recado-tabs">
-        <span style={{ fontSize: "0.8rem", color: "var(--ink-soft)" }}>
-          {recadosList.length} {recadosList.length === 1 ? "recado" : "recados"}
-        </span>
-      </div>
+      <nav className="segmented" aria-label="Caixa de recados">
+        <Link href="/recados" className={!enviados ? "active" : ""} aria-current={!enviados ? "page" : undefined}>Recebidos</Link>
+        <Link href="/recados?aba=enviados" className={enviados ? "active" : ""} aria-current={enviados ? "page" : undefined}>Enviados</Link>
+      </nav>
 
-      {recadosList.length === 0 ? (
+      {error && <p className="auth-error" role="alert">Não foi possível carregar os recados.</p>}
+
+      {!recados?.length ? (
         <div className="empty-state">
-          <h3>Nenhum recado por aqui ainda</h3>
-          <p>
-            {friends.length === 0
-              ? "Adicione amigos para trocar recados."
-              : "Envie um recado para um amigo acima."}
-          </p>
+          <h3>{enviados ? "Você ainda não enviou recados" : "Nenhum recado por aqui ainda"}</h3>
+          <p>{amigos?.length ? "Escreva para um amigo usando o formulário acima." : "Adicione amigos para trocar recados."}</p>
         </div>
       ) : (
-        recadosList.map(({ r, other, otherName, label, isReceived }) => (
-          <div className="recado-card" key={r.id}>
-            <div className="recado-header">
-              <Avatar src={other?.avatar_url} name={otherName} size={42} />
-              <div style={{ flex: 1 }}>
-                <div className="message-author">
-                  {label}: {otherName}
-                </div>
-                <div className="message-time">{formatDate(r.created_at)}</div>
-              </div>
-            </div>
-            <div
-              className="recado-content"
-              dangerouslySetInnerHTML={{ __html: sanitizeHTML(r.content) }}
-            />
-            {isReceived && (
-              <a
-                href={`/recados?para=${r.sender_id}`}
-                className="btn btn-secondary"
-                style={{ width: "auto", fontSize: "0.7rem", padding: "0.4rem 0.8rem" }}
-              >
-                Responder
-              </a>
-            )}
-          </div>
-        ))
+        recados.map((r) => {
+          const outro = um<Pessoa>(enviados ? r.receiver : r.sender);
+          const outroId = enviados ? r.receiver_id : r.sender_id;
+          return (
+            <article className="recado-card" key={r.id}>
+              <header className="recado-header">
+                <Link href={`/perfil/${outroId}`} className="post-author-link">
+                  <Avatar src={outro?.avatar_url} name={outro?.name} size={42} />
+                  <span>
+                    <span className="message-author">{enviados ? "Para" : "De"}: {outro?.name ?? "Alguém"}</span>
+                    <span className="message-time"><time dateTime={r.created_at}>{formatDate(r.created_at)}</time></span>
+                  </span>
+                </Link>
+                <ApagarRecado id={r.id} />
+              </header>
+              <div className="recado-content" dangerouslySetInnerHTML={{ __html: sanitizeHTML(r.content) }} />
+              {!enviados && (
+                <Link href={`/recados?para=${r.sender_id}`} className="btn btn-secondary btn-inline btn-small">Responder</Link>
+              )}
+            </article>
+          );
+        })
       )}
     </div>
   );
