@@ -34,8 +34,40 @@ create table facetas (id uuid primary key default gen_random_uuid(), user_id uui
   created_at timestamptz default now());
 create table messages (id uuid primary key default gen_random_uuid(), topic_id uuid references topics, user_id uuid references profiles,
   author_character_id uuid not null references facetas, content text, created_at timestamptz default now());
+create table comments (id uuid primary key default gen_random_uuid(), post_id uuid references posts,
+  user_id uuid references profiles, content text, created_at timestamptz default now());
+create table recados (id uuid primary key default gen_random_uuid(), sender_id uuid references profiles,
+  receiver_id uuid references profiles, content text, created_at timestamptz default now());
+create table gallery_items (id uuid primary key default gen_random_uuid(), user_id uuid references profiles,
+  image_url text, description text, created_at timestamptz default now());
+create table gallery_comments (id uuid primary key default gen_random_uuid(), gallery_item_id uuid references gallery_items,
+  user_id uuid references profiles, content text, created_at timestamptz default now());
+create table realismo (id uuid primary key default gen_random_uuid(), user_id uuid references profiles, name text,
+  image_url text, created_at timestamptz default now());
 alter table topics enable row level security;
 alter table messages enable row level security;
+alter table recados enable row level security;
+alter table friends enable row level security;
+alter table comments enable row level security;
+alter table gallery_comments enable row level security;
+-- Regras permissivas parecidas com as do projeto (as restritivas do lançamento somam a estas).
+create policy "recado" on recados for all to authenticated using (true) with check (sender_id = auth.uid());
+create policy "pedido" on friends for all to authenticated using (true) with check (requester_id = auth.uid());
+create policy "comentario" on comments for all to authenticated using (true) with check (user_id = auth.uid());
+create policy "comentario imagem" on gallery_comments for all to authenticated using (true) with check (user_id = auth.uid());
+
+-- Pedaços do Supabase que os scripts usam: usuários, sessões, Storage e Realtime.
+create table auth.users (id uuid primary key, banned_until timestamptz);
+create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users on delete cascade);
+create schema if not exists storage;
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+alter table storage.objects enable row level security;
+create publication supabase_realtime;
+grant usage on schema public, auth, storage to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+insert into auth.users (id) select id from (values ('00000000-0000-0000-0000-00000000000a'::uuid),
+  ('00000000-0000-0000-0000-00000000000b'), ('00000000-0000-0000-0000-00000000000c'), ('00000000-0000-0000-0000-00000000000d')) v(id);
 
 -- Dados com as duplicatas que os scripts devem limpar.
 insert into profiles (id, name) values
