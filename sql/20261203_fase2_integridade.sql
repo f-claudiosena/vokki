@@ -1,5 +1,6 @@
 -- Vokki — fase 2: integridade dos dados
--- Rodar no Supabase: SQL Editor → colar tudo → Run.
+-- Rodar MANUALMENTE no Supabase: SQL Editor → colar tudo → Run.
+-- (Fica fora de supabase/migrations de propósito, para não rodar sozinho no deploy.)
 -- Tudo dentro de uma transação: se qualquer passo falhar, nada é alterado.
 
 begin;
