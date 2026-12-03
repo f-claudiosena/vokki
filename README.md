@@ -68,4 +68,5 @@ projeto, crie um `.env.local` a partir de `.env.local.example`.
 
 - [x] Fase 1: fundação, login, perfil, Facetas, galeria com comentários, temas
 - [x] Fase 2: feed paginado, amigos (aceitar, recusar, cancelar, desfazer), recados e notificações
-- [ ] Fase 3: comunidades (tópicos, enquetes, eventos, moderação), Rabisco, Realismo, temas salvos na conta
+- [x] Fase 3: Comunidades (moderação, enquetes, eventos, regras e permissões) e Rodas (fóruns com hashtags, públicos ou por código)
+- [ ] Temas salvos na conta

@@ -1,197 +1,94 @@
-"use client";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { safeImageUrl } from "@/lib/sanitize";
+import { NOMES } from "@/lib/nomes";
+import { PAPEL_ROTULO, PRIVACIDADE_ROTULO, type Privacidade } from "@/lib/comunidades";
 
-import { useState, useEffect, FormEvent, ChangeEvent } from "react";
-import { useRouter } from "next/navigation";
-import { createCommunity, joinCommunity, leaveCommunity, getCommunities } from "./actions";
-import Image from "next/image";
+export const metadata = { title: `${NOMES.comunidades.titulo} · Vokki` };
 
-interface Community {
-  id: string;
-  name: string;
-  description: string | null;
-  type: "publica" | "moderada" | "privada";
-  cover_url: string | null;
-  owner_id: string;
-  created_at: string;
-  member_count?: number;
+type Card = { id: string; name: string; cover_url: string | null; privacy: Privacidade; description: string | null; is_adult: boolean | null };
+
+function CartaoComunidade({ c, papel }: { c: Card; papel?: string }) {
+  const src = safeImageUrl(c.cover_url);
+  return (
+    <Link href={`/comunidades/${c.id}`} className="gallery-card">
+      <div className="gallery-card-image">
+        {src ? <img src={src} alt="" loading="lazy" /> : <div className="gallery-card-image-placeholder">{c.name.charAt(0).toUpperCase()}</div>}
+      </div>
+      <div className="gallery-card-info community-card-info">
+        <div className="gallery-card-name">{c.name}</div>
+        <div className="gallery-card-meta">
+          <span className={`community-badge ${c.privacy}`}>{PRIVACIDADE_ROTULO[c.privacy] ?? c.privacy}</span>
+          {c.is_adult ? <span className="community-badge privada">+18</span> : null}
+          {papel && papel !== "member" ? <span className="community-badge">{PAPEL_ROTULO[papel]}</span> : null}
+        </div>
+      </div>
+    </Link>
+  );
 }
 
-interface FormData {
-  name: string;
-  description: string;
-  type: "publica" | "moderada" | "privada";
-  cover: File | null;
-}
+export default async function ComunidadesPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const { q } = await searchParams;
+  const termo = (q ?? "").trim().slice(0, 60);
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const me = user!.id;
 
-interface Profile {
-  id: string;
-  name: string;
-  avatar_url: string | null;
-}
+  const campos = "id, name, cover_url, privacy, description, is_adult";
+  const [{ data: vinculos }, { data: criadas }] = await Promise.all([
+    supabase.from("community_members").select(`role, community:communities(${campos})`).eq("user_id", me),
+    supabase.from("communities").select(campos).eq("creator_id", me),
+  ]);
 
-export default function ComunidadesPage() {
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const [communities, setCommunities] = useState<Community[]>([]);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [formData, setFormData] = useState<FormData>({
-    name: "",
-    description: "",
-    type: "publica",
-    cover: null,
-  });
+  const minhas = new Map<string, { c: Card; papel: string }>();
+  for (const c of (criadas ?? []) as Card[]) minhas.set(c.id, { c, papel: "owner" });
+  for (const v of vinculos ?? []) {
+    const c = (Array.isArray(v.community) ? v.community[0] : v.community) as Card | null;
+    if (c && !minhas.has(c.id) && v.role !== "banned") minhas.set(c.id, { c, papel: v.role });
+  }
 
-  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] || null;
-    setFormData((prev: FormData) => ({ ...prev, cover: file }));
-  };
-
-  const handleChange = (field: keyof FormData) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData((prev: FormData) => ({ ...prev, [field]: e.target.value as any }));
-  };
-
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const fd = new FormData();
-    fd.append("name", formData.name);
-    fd.append("description", formData.description);
-    fd.append("type", formData.type);
-    if (formData.cover) fd.append("cover", formData.cover);
-    
-    const result = await createCommunity({ error: null }, fd);
-    if (result.error) {
-      setError(result.error);
-    } else {
-      router.push("/comunidades");
-    }
-  };
-
-  useEffect(() => {
-    const fetchCommunities = async () => {
-      const { data, error } = await getCommunities();
-      if (error) {
-        setError("Erro ao carregar comunidades.");
-      } else {
-        setCommunities(data || []);
-      }
-    };
-    fetchCommunities();
-  }, []);
-
-  const handleJoin = (communityId: string) => {
-    joinCommunity(communityId);
-  };
-
-  const handleLeave = (communityId: string) => {
-    leaveCommunity(communityId);
-  };
+  let descobrir = supabase.from("communities").select(campos).order("created_at", { ascending: false }).limit(24);
+  if (termo) descobrir = descobrir.ilike("name", `%${termo.replace(/[\\%_]/g, (x) => `\\${x}`)}%`);
+  const { data: outras } = await descobrir;
+  const lista = ((outras ?? []) as Card[]).filter((c) => termo || !minhas.has(c.id));
 
   return (
-    <div className="p-4">
+    <div>
       <div className="view-header">
-        <div className="view-title">Comunidades</div>
-        <div className="view-subtitle">Seus espaços de interação</div>
+        <div>
+          <div className="view-title">{NOMES.comunidades.titulo}</div>
+          <div className="view-subtitle">{NOMES.comunidades.descricao}</div>
+        </div>
+        <Link href="/comunidades/nova" className="btn btn-primary btn-inline">Criar comunidade</Link>
       </div>
 
-      {error && <div className="error-message">{error}</div>}
-
-      <div className="comunidades-form">
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label className="form-label">Nome</label>
-            <input
-              type="text"
-              value={formData.name}
-              onChange={handleChange("name")}
-              className="form-input"
-              required
-            />
+      {minhas.size > 0 && !termo && (
+        <section className="section-block" aria-labelledby="t-minhas">
+          <h2 className="section-label" id="t-minhas">Minhas comunidades</h2>
+          <div className="gallery-grid">
+            {[...minhas.values()].map(({ c, papel }) => <CartaoComunidade key={c.id} c={c} papel={papel} />)}
           </div>
-          <div className="form-group">
-            <label className="form-label">Descrição</label>
-            <textarea
-              value={formData.description}
-              onChange={handleChange("description")}
-              className="form-input"
-              rows={4}
-            />
-          </div>
-          <div className="form-group">
-            <label className="form-label">Tipo</label>
-            <select
-              value={formData.type}
-              onChange={handleChange("type")}
-              className="form-input"
-              required
-            >
-              <option value="publica">Pública</option>
-              <option value="moderada">Moderada</option>
-              <option value="privada">Privada</option>
-            </select>
-          </div>
-          <div className="form-group">
-            <label className="form-label">Capa</label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageChange}
-              className="form-input"
-            />
-          </div>
-          <button type="submit" className="btn btn-primary">
-            Criar Comunidade
-          </button>
-        </form>
-      </div>
-
-      {communities.length > 0 && (
-        <div className="comunidades-list">
-          {communities.map((c) => (
-            <div key={c.id} className="comunidade-card">
-              <div className="comunidade-image-wrapper">
-                <Image
-                  src={c.cover_url || "/placeholder.png"}
-                  alt={c.name}
-                  fill
-                  className="comunidade-image"
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                />
-              </div>
-              <div className="comunidade-info">
-                <h3 className="comunidade-title">{c.name}</h3>
-                <p className="comunidade-description">{c.description}</p>
-                <div className="comunidade-type">
-                  <span className="badge">{c.type}</span>
-                </div>
-                <div className="comunidade-actions">
-                  {c.owner_id === profile?.id ? (
-                    <button 
-                      onClick={() => leaveCommunity(c.id)} 
-                      className="btn btn-secondary"
-                    >
-                      Sair
-                    </button>
-                  ) : (
-                    <button 
-                      onClick={() => joinCommunity(c.id)} 
-                      className="btn btn-primary"
-                    >
-                      Entrar
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        </section>
       )}
 
-      {communities.length === 0 && !error && (
-        <div className="empty-state">
-          <h3>Nenhuma comunidade criada ainda</h3>
-          <p>Seja o primeiro a criar uma comunidade e convidar outros a se juntar.</p>
+      <section aria-labelledby="t-descobrir">
+        <div className="section-head">
+          <h2 className="section-label" id="t-descobrir">{termo ? `Resultados para “${termo}”` : "Descobrir"}</h2>
+          <form className="inline-search" role="search">
+            <input name="q" type="search" className="form-input" placeholder="Buscar comunidade" defaultValue={termo} aria-label="Buscar comunidade" />
+          </form>
         </div>
-      )}
+        {lista.length === 0 ? (
+          <div className="empty-state">
+            <h3>{termo ? "Nenhuma comunidade encontrada" : "Nada novo por aqui"}</h3>
+            <p>Que tal criar a primeira?</p>
+          </div>
+        ) : (
+          <div className="gallery-grid">
+            {lista.map((c) => <CartaoComunidade key={c.id} c={c} papel={minhas.get(c.id)?.papel} />)}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

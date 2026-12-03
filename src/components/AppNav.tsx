@@ -6,6 +6,7 @@ import {
   HomeIcon, UserIcon, FriendsIcon, MessageCircleIcon, ImageIcon, GamesIcon, PaletteIcon, LogoutIcon,
 } from "@/components/Icons";
 import { SearchBox } from "@/components/SearchBox";
+import { NOMES } from "@/lib/nomes";
 
 const ITENS = [
   { href: "/inicio", rotulo: "Início", Icone: HomeIcon },
@@ -21,9 +22,9 @@ const ITENS = [
 const NA_BARRA = new Set(["/inicio", "/perfil", "/amigos", "/recados", "/galeria"]);
 
 const ABAS = [
-  { href: "/rabisco", rotulo: "Rabisco" },
-  { href: "/realismo", rotulo: "Realismo" },
-  { href: "/facetas", rotulo: "Facetas" },
+  { href: "/rodas", rotulo: NOMES.rodas.titulo },
+  { href: "/comunidades", rotulo: NOMES.comunidades.titulo },
+  { href: "/facetas", rotulo: NOMES.facetas.titulo },
 ];
 
 function ativo(pathname: string, href: string) {

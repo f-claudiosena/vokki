@@ -1,0 +1,36 @@
+name: SQL
+
+# Testa os scripts de sql/ num Postgres vazio, com uma réplica mínima das tabelas.
+on:
+  push:
+    paths: ["sql/**", ".github/workflows/sql.yml"]
+  workflow_dispatch:
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Réplica das tabelas
+        run: psql -v ON_ERROR_STOP=1 -q -f sql/teste/base.sql
+      - name: Fase 2
+        run: psql -v ON_ERROR_STOP=1 -q -f sql/20261203_fase2_integridade.sql
+      - name: Fase 3
+        run: psql -v ON_ERROR_STOP=1 -q -f sql/20261204_fase3_comunidades_rodas.sql
+      - name: Rodar de novo (os scripts devem ser repetíveis)
+        run: |
+          psql -v ON_ERROR_STOP=1 -q -f sql/20261203_fase2_integridade.sql
+          psql -v ON_ERROR_STOP=1 -q -f sql/20261204_fase3_comunidades_rodas.sql
+      - name: Cenários
+        run: psql -v ON_ERROR_STOP=1 -f sql/teste/cenarios.sql
