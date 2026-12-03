@@ -68,6 +68,10 @@ select pg_temp.erro($$select vokki_admin_suspender('00000000-0000-0000-0000-0000
 
 -- Excluir a própria conta -------------------------------------------------------
 select pg_temp.como('00000000-0000-0000-0000-00000000000d');
+select pg_temp.erro($$select vokki_excluir_minha_conta(true)$$, 'simulação termina com erro proposital');
+reset role;
+select pg_temp.espera((select count(*) = 1 from profiles where id = '00000000-0000-0000-0000-00000000000d'), 'simulação não apaga nada');
+set role authenticated;
 select vokki_excluir_minha_conta();
 reset role;
 select pg_temp.espera((select count(*) = 0 from profiles where id = '00000000-0000-0000-0000-00000000000d'), 'perfil apagado');
@@ -87,7 +91,7 @@ select pg_temp.espera((select count(*) = 0 from vokki_admins), 'admin removido j
 -- Tempo real e permissões ---------------------------------------------------------
 select pg_temp.espera(exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'messages'),
   'messages no tempo real');
-select pg_temp.espera(not has_function_privilege('anon', 'vokki_excluir_minha_conta()', 'execute'), 'anon não exclui conta');
+select pg_temp.espera(not has_function_privilege('anon', 'vokki_excluir_minha_conta(boolean)', 'execute'), 'anon não exclui conta');
 select pg_temp.espera(not has_function_privilege('authenticated', 'vokki_apagar_comunidade(uuid)', 'execute'), 'função interna fechada');
 select pg_temp.espera(has_function_privilege('authenticated', 'vokki_admin_remover(text,text)', 'execute'), 'logado chama (e a função confere se é admin)');
 

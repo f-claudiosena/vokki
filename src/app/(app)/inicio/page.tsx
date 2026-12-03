@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { sanitizeHTML } from "@/lib/sanitize";
 import { friendIds } from "@/lib/friends";
+import { meusBloqueios } from "@/lib/bloqueios";
 import { DashComposer } from "@/components/DashComposer";
 import { PostCard, type Autor, type FeedPost } from "@/components/PostCard";
 
@@ -29,9 +30,10 @@ export default async function InicioPage({ searchParams }: { searchParams: Promi
   const { data: { user } } = await supabase.auth.getUser();
   const me = user!.id;
 
-  const [{ data: perfil }, amigos] = await Promise.all([
+  const [{ data: perfil }, amigos, bloqueados] = await Promise.all([
     supabase.from("profiles").select("name, avatar_url").eq("id", me).single(),
     friendIds(supabase, me),
+    meusBloqueios(supabase, me),
   ]);
 
   let consulta = supabase
@@ -64,6 +66,7 @@ export default async function InicioPage({ searchParams }: { searchParams: Promi
       author: um(p.author),
       reactions: p.reactions ?? [],
       comments: (p.comments ?? [])
+        .filter((c) => !bloqueados.has(c.user_id))
         .map((c) => ({ ...c, author: um(c.author) }))
         .sort((a, b) => a.created_at.localeCompare(b.created_at)),
       parent: pai

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Denunciar } from "@/components/Denunciar";
 import { comentar, excluirComentario, excluirPost, reagir, repostar } from "@/app/(app)/inicio/actions";
 import { safeImageUrl } from "@/lib/safe";
 import { formatDate } from "@/lib/format";
@@ -104,6 +105,7 @@ export function PostCard({ post, me }: { post: FeedPost; me: string }) {
             ×
           </button>
         )}
+        {post.user_id !== me && <Denunciar tipo="post" alvoId={post.id} />}
       </header>
 
       <div className="dash-post-content">
@@ -161,6 +163,7 @@ export function PostCard({ post, me }: { post: FeedPost; me: string }) {
                 <button type="button" className="icon-btn-quiet" aria-label="Excluir comentário"
                   onClick={() => executar(() => excluirComentario(c.id))}>×</button>
               )}
+              {c.user_id !== me && <Denunciar tipo="comentario" alvoId={c.id} texto="⚑" />}
             </div>
           ))}
           <form

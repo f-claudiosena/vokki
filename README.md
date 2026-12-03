@@ -24,6 +24,11 @@ O app começou como um único `index.html` e foi reescrito em **Next.js 15
 - **Facetas:** personagens e perfis alternativos.
 - **Temas:** 13 temas com arte original em CSS/SVG, pré-visualização ao vivo
   e tema salvo na conta (vale em qualquer aparelho), além de cores personalizadas.
+- **Segurança e LGPD:** maiores de 18 anos, aceite versionado dos Termos e da Política de
+  Privacidade, **denúncias** em qualquer conteúdo com painel de moderação (remover, suspender,
+  banir), **bloqueio** de usuários garantido no banco, **baixar meus dados** e **excluir conta**.
+- **Rodas em tempo real** (Supabase Realtime), sem recarregar a página.
+- **Backup diário criptografado** (AES-256) pelo GitHub Actions, ver [docs/BACKUP.md](docs/BACKUP.md).
 - Login por e-mail/senha ou Google.
 
 ## Arquitetura
@@ -54,6 +59,11 @@ Decisões principais:
   simulado e as migrações de `sql/`, e roda cenários de permissão
   (`sql/teste/cenarios.sql`): pendente não modera, banido não volta, moderador não bane o dono, voto
   único por enquete etc.
+- **Bloqueio com políticas restritivas.** Recados, pedidos de amizade e comentários
+  ganham uma política `as restrictive` que se soma às existentes: com bloqueio, o
+  banco recusa a escrita, mesmo que alguém chame a API diretamente.
+- **Exclusão de conta com ensaio.** A função roda primeiro em modo simulação (faz tudo
+  e desfaz); só se der certo o app apaga as imagens e executa de verdade.
 - **Migrações manuais.** Os scripts ficam em `sql/` e são revisados antes de rodar
   no projeto de produção.
 
@@ -79,7 +89,8 @@ src/
 │       ├── perfil/       meu perfil, perfil de outros, edição
 │       ├── amigos/  recados/  notificacoes/  galeria/
 │       ├── comunidades/  rodas/  facetas/
-│       └── jogos/  temas/
+│       ├── conta/  admin/  jogos/  temas/
+│   ├── termos/  privacidade/  bem-vindo/
 ├── components/           navegação, editor, post, temas, modais
 ├── lib/                  clientes Supabase, permissões, temas, sanitização
 └── middleware.ts         renova a sessão em cada requisição
@@ -105,7 +116,7 @@ projeto, crie um `.env.local` a partir de `.env.local.example`.
 - [x] Fase 2: feed paginado, amigos, recados e notificações
 - [x] Fase 3: Comunidades (moderação, enquetes, eventos, regras e permissões) e Rodas (fóruns com hashtags)
 - [x] Temas: 13 temas inspirados com arte original, salvos na conta
-- [ ] Backup automático do banco e das imagens
-- [ ] Denunciar e bloquear usuários
-- [ ] Termos de uso, política de privacidade (LGPD), exportar e excluir conta
+- [x] Lançamento: termos e privacidade (LGPD), 18+, denúncias, bloqueios, moderação, exportar e excluir conta
+- [x] Backup diário criptografado e Rodas em tempo real
+- [ ] Captcha no cadastro e e-mail próprio (SMTP)
 - [ ] Fundo de tema com imagem própria

@@ -6,7 +6,9 @@ import { formatDate } from "@/lib/format";
 import { participa } from "@/lib/rodas";
 import { Avatar } from "@/components/Avatar";
 import { BotaoAcao } from "@/components/BotaoAcao";
-import { AutoAtualizar } from "@/components/AutoAtualizar";
+import { AoVivo } from "@/components/AoVivo";
+import { Denunciar } from "@/components/Denunciar";
+import { meusBloqueios } from "@/lib/bloqueios";
 import { alternarVisibilidade, apagarMensagem, apagarRoda, enviarMensagem, sairRoda } from "../actions";
 import { MensagemForm } from "./MensagemForm";
 
@@ -49,11 +51,12 @@ export default async function RodaPage({ params }: { params: Promise<{ id: strin
     );
   }
 
-  const [{ data: msgs }, { data: minhasFacetas }, { data: criador }] = await Promise.all([
+  const [{ data: msgs }, { data: minhasFacetas }, { data: criador }, bloqueados] = await Promise.all([
     supabase.from("messages").select("id, user_id, content, created_at, author_character_id, facetas(name, image_url)")
       .eq("topic_id", id).order("created_at", { ascending: true }).limit(300),
     supabase.from("facetas").select("id, name").eq("user_id", me).order("name"),
     supabase.from("profiles").select("name").eq("id", roda.user_id).maybeSingle(),
+    meusBloqueios(supabase, me),
   ]);
   const mensagens = (msgs ?? []) as Msg[];
   const ids = [...new Set(mensagens.map((m) => m.user_id))];
@@ -64,7 +67,7 @@ export default async function RodaPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="roda">
-      <AutoAtualizar segundos={15} />
+      <AoVivo rodaId={String(roda.id)} />
       <header className="panel roda-header">
         <div className="topic-row-top">
           <span className={`tipo-tag ${roda.is_public ? "topico" : "trancado"}`}>{roda.is_public ? "Pública" : "Privada"}</span>
@@ -93,6 +96,7 @@ export default async function RodaPage({ params }: { params: Promise<{ id: strin
           ) : entrou ? (
             <BotaoAcao acao={sairRoda.bind(null, String(roda.id))} confirmar="Sair desta roda?" depois="/rodas">Sair da roda</BotaoAcao>
           ) : null}
+          {!dono && <Denunciar tipo="roda" alvoId={String(roda.id)} texto="Denunciar roda" />}
         </div>
       </header>
 
@@ -104,6 +108,9 @@ export default async function RodaPage({ params }: { params: Promise<{ id: strin
           const nome = m.author_character_id ? faceta?.name ?? "Personagem removido" : p?.name ?? "Alguém";
           const foto = m.author_character_id ? safeImageUrl(faceta?.image_url) : p?.avatar_url;
           const minha = m.user_id === me;
+          if (bloqueados.has(m.user_id)) {
+            return <li key={m.id} className="chat-msg chat-oculta search-hint">Mensagem de alguém que você bloqueou.</li>;
+          }
           return (
             <li key={m.id} className={`chat-msg ${minha ? "minha" : ""}`}>
               <Avatar src={foto} name={nome} size={34} />
@@ -116,6 +123,7 @@ export default async function RodaPage({ params }: { params: Promise<{ id: strin
                     <BotaoAcao acao={apagarMensagem.bind(null, String(roda.id), String(m.id))} confirmar="Apagar mensagem?"
                       className="icon-btn-quiet" rotulo="Apagar mensagem">×</BotaoAcao>
                   )}
+                  {!minha && <Denunciar tipo="mensagem" alvoId={String(m.id)} texto="⚑" />}
                 </div>
                 <div className="message-body chat-texto" dangerouslySetInnerHTML={{ __html: sanitizeHTML(m.content) }} />
               </div>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  HomeIcon, UserIcon, FriendsIcon, MessageCircleIcon, ImageIcon, GamesIcon, PaletteIcon, LogoutIcon,
+  HomeIcon, UserIcon, FriendsIcon, MessageCircleIcon, ImageIcon, GamesIcon, PaletteIcon, ShieldIcon, LogoutIcon,
 } from "@/components/Icons";
 import { SearchBox } from "@/components/SearchBox";
 import { NOMES } from "@/lib/nomes";
@@ -16,6 +16,7 @@ const ITENS = [
   { href: "/galeria", rotulo: "Galeria", Icone: ImageIcon },
   { href: "/jogos", rotulo: "Jogos", Icone: GamesIcon },
   { href: "/temas", rotulo: "Temas", Icone: PaletteIcon },
+  { href: "/conta", rotulo: "Conta e privacidade", Icone: ShieldIcon },
 ];
 
 // Itens que também aparecem na barra inferior do celular (lá ficam escondidos da lista).

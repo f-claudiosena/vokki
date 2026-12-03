@@ -1,0 +1,108 @@
+name: Backup
+
+# Cópia diária do banco e semanal das imagens, CRIPTOGRAFADA com uma senha
+# que só o dono do projeto sabe. Fica 30 dias nos artefatos do GitHub Actions.
+# Como configurar e restaurar: docs/BACKUP.md
+on:
+  schedule:
+    - cron: "0 6 * * *" # 03:00 em Fortaleza
+  workflow_dispatch:
+    inputs:
+      imagens:
+        description: "Incluir as imagens nesta cópia?"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+    steps:
+      - name: Conferir configuração
+        id: cfg
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_SENHA" ]; then
+            echo "::notice::Backup ainda não configurado: faltam os segredos SUPABASE_DB_URL e BACKUP_SENHA (veja docs/BACKUP.md)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+          # Imagens: aos domingos ou quando pedido (economiza a cota de tráfego do Supabase).
+          if [ "$(date -u +%u)" = "7" ] || [ "${{ inputs.imagens }}" = "true" ]; then
+            echo "imagens=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "imagens=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ok == 'true'
+
+      - uses: supabase/setup-cli@v1
+        if: steps.cfg.outputs.ok == 'true'
+        with:
+          version: latest
+
+      - name: Copiar o banco
+        if: steps.cfg.outputs.ok == 'true'
+        run: |
+          mkdir -p copia
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f copia/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f copia/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f copia/data.sql --use-copy --data-only
+          ls -la copia
+
+      - name: Copiar as imagens
+        if: steps.cfg.outputs.ok == 'true' && steps.cfg.outputs.imagens == 'true'
+        run: |
+          base=$(grep -E '^NEXT_PUBLIC_SUPABASE_URL=' .env | cut -d= -f2- | tr -d '"\r')
+          psql "$SUPABASE_DB_URL" -At -c \
+            "select bucket_id || '/' || name from storage.objects where bucket_id in ('gallery','avatars') and name not like '%/.emptyFolderPlaceholder'" \
+            > lista.txt
+          echo "$(wc -l < lista.txt) arquivos"
+          python3 - "$base" <<'PY'
+          import os, sys, urllib.parse, urllib.request
+          base = sys.argv[1].rstrip("/")
+          falhas = 0
+          for linha in open("lista.txt", encoding="utf-8"):
+              caminho = linha.strip()
+              if not caminho or ".." in caminho:
+                  continue
+              destino = os.path.join("copia", "imagens", *caminho.split("/"))
+              os.makedirs(os.path.dirname(destino), exist_ok=True)
+              url = f"{base}/storage/v1/object/public/{urllib.parse.quote(caminho)}"
+              try:
+                  with urllib.request.urlopen(url, timeout=60) as r, open(destino, "wb") as f:
+                      f.write(r.read())
+              except Exception:
+                  falhas += 1
+          print(f"falhas: {falhas}")
+          PY
+
+      - name: Criptografar
+        if: steps.cfg.outputs.ok == 'true'
+        run: |
+          nome="vokki-backup-$(date -u +%Y-%m-%d)"
+          tar -czf - copia | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 \
+            --symmetric --cipher-algo AES256 -o "$nome.tar.gz.gpg" 3<<< "$BACKUP_SENHA"
+          rm -rf copia lista.txt
+          echo "NOME=$nome" >> "$GITHUB_ENV"
+          ls -la "$nome.tar.gz.gpg"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.cfg.outputs.ok == 'true'
+        with:
+          name: ${{ env.NOME }}
+          path: ${{ env.NOME }}.tar.gz.gpg
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error

@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/format";
 import { contexto, ehMod, pode } from "@/lib/comunidades";
 import { Avatar } from "@/components/Avatar";
 import { BotaoAcao } from "@/components/BotaoAcao";
+import { Denunciar } from "@/components/Denunciar";
 import { apagarResposta, moderarTopico, responderTopico, votar } from "../../../actions";
 import { RespostaForm } from "./RespostaForm";
 
@@ -127,6 +128,9 @@ export default async function TopicoPage({ params }: { params: Promise<{ id: str
             </BotaoAcao>
           </div>
         )}
+        {t.user_id !== me && (
+          <p className="denunciar-linha"><Denunciar tipo="topico" alvoId={tid} texto="Denunciar tópico" /></p>
+        )}
       </article>
 
       <h3 className="section-label" id="t-respostas">{respostas?.length ?? 0} respostas</h3>
@@ -147,6 +151,7 @@ export default async function TopicoPage({ params }: { params: Promise<{ id: str
                   <BotaoAcao acao={apagarResposta.bind(null, id, String(r.id))} confirmar="Apagar esta resposta?"
                     className="icon-btn-quiet" rotulo="Apagar resposta">×</BotaoAcao>
                 )}
+                {r.user_id !== me && <Denunciar tipo="resposta" alvoId={String(r.id)} texto="⚑" />}
               </header>
               <div className="recado-content" dangerouslySetInnerHTML={{ __html: sanitizeHTML(r.content) }} />
             </div>

@@ -2765,3 +2765,60 @@ button.enquete-opcao:hover { border-color: var(--com-cor, var(--chamomile)); }
   .tema-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
   .tema-insp { display: none; }
 }
+
+/* ============================================================
+   Lançamento: termos, aceite, denúncias, bloqueios, conta, admin
+   ============================================================ */
+.doc-tela { min-height: 100vh; background: var(--bg); padding: 2rem 1rem 4rem; }
+.doc {
+  max-width: 760px; margin: 0 auto; background: var(--cream); border: 1px solid var(--line);
+  border-radius: 1rem; padding: 2rem clamp(1rem, 4vw, 2.75rem); line-height: 1.7;
+}
+.doc-topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.doc-marca { font-size: 2rem; text-decoration: none; color: var(--ink); }
+.doc-links { display: flex; gap: 1rem; font-size: .9rem; }
+.doc h1 { font-family: var(--font-serif); font-size: 2.2rem; font-weight: 500; line-height: 1.2; }
+.doc-data { color: var(--ink-soft); font-size: .85rem; margin-bottom: 1.5rem; }
+.doc h2 { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 600; margin: 1.75rem 0 .5rem; }
+.doc p, .doc ul { margin-bottom: .75rem; }
+.doc ul { padding-left: 1.25rem; }
+.doc li { margin-bottom: .4rem; }
+.doc a, .auth-legal a, .aceite-check a, .conta-secao a:not(.btn) { color: var(--chamomile-deep); }
+
+.auth-legal { margin-top: 1.5rem; font-size: .78rem; line-height: 1.5; color: var(--ink-soft); text-align: center; }
+.aceite-texto { margin-bottom: 1.25rem; line-height: 1.6; }
+.aceite-titulo { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 500; margin-bottom: .4rem; }
+.aceite-check { display: flex; gap: .6rem; align-items: flex-start; font-size: .9rem; line-height: 1.5; cursor: pointer; }
+.aceite-check input { margin-top: .25rem; width: 1.05rem; height: 1.05rem; accent-color: var(--chamomile-deep); flex: none; }
+.aceite-sair { margin-top: .75rem; width: 100%; }
+
+.denunciar-btn { width: auto; padding: 0 .5rem; font-size: .78rem; color: var(--ink-faint); white-space: nowrap; }
+.denunciar-btn:hover { color: var(--danger); }
+.dash-post-header .denunciar-btn { margin-left: auto; }
+.denuncia-motivos { border: 0; display: grid; gap: .35rem; }
+.denuncia-motivos legend { margin-bottom: .5rem; }
+.denuncia-motivo { display: flex; gap: .55rem; align-items: center; font-size: .9rem; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: .5rem; cursor: pointer; }
+.denuncia-motivo:has(input:checked) { border-color: var(--chamomile); background: var(--chamomile-soft); }
+.denuncia-motivo input { accent-color: var(--chamomile-deep); }
+.perfil-seguranca { margin-top: .5rem; gap: .25rem; }
+.com-denunciar { margin-top: .5rem; color: inherit; opacity: .75; }
+.denunciar-linha { margin-top: .75rem; text-align: right; }
+.chat-oculta { justify-content: center; font-style: italic; }
+
+.conta-secao { margin-bottom: 1rem; line-height: 1.6; }
+.conta-secao .section-label { margin-bottom: .6rem; }
+.conta-secao p + p { margin-top: .6rem; }
+.lista-bloqueios { list-style: none; display: grid; gap: .5rem; }
+.lista-bloqueios li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.perigo-zona { border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+.conta-excluir { margin-top: .75rem; max-width: 360px; }
+.btn-primary.perigo { background: var(--danger); border-color: var(--danger); color: #fff !important; }
+
+.denuncia { margin-bottom: 1rem; display: grid; gap: .6rem; }
+.denuncia.grave { border-color: var(--danger); box-shadow: inset 4px 0 0 var(--danger); }
+.denuncia-trecho {
+  white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid var(--line); padding: .25rem .75rem;
+  color: var(--ink-soft); max-height: 12rem; overflow: auto;
+}
+.denuncia-imagem summary { cursor: pointer; color: var(--ink-soft); font-size: .9rem; }
+.denuncia-imagem img { display: block; margin-top: .5rem; max-width: 100%; max-height: 360px; border-radius: .5rem; }

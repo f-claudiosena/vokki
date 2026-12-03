@@ -6,6 +6,8 @@ import { friendIds, UUID } from "@/lib/friends";
 import { Avatar } from "@/components/Avatar";
 import { RecadoComposer } from "./RecadoComposer";
 import { ApagarRecado } from "./ApagarRecado";
+import { Denunciar } from "@/components/Denunciar";
+import { meusBloqueios } from "@/lib/bloqueios";
 
 export const metadata = { title: "Recados · Vokki" };
 
@@ -20,8 +22,8 @@ export default async function RecadosPage({ searchParams }: { searchParams: Prom
   const me = user!.id;
   const para = paraBruto && UUID.test(paraBruto) && paraBruto !== me ? paraBruto : undefined;
 
-  const ids = await friendIds(supabase, me);
-  const [{ data: recados, error }, { data: amigos }, { data: alvo }] = await Promise.all([
+  const [ids, bloqueados] = await Promise.all([friendIds(supabase, me), meusBloqueios(supabase, me)]);
+  const [{ data: todos, error }, { data: amigos }, { data: alvo }] = await Promise.all([
     supabase
       .from("recados")
       .select(
@@ -39,6 +41,8 @@ export default async function RecadosPage({ searchParams }: { searchParams: Prom
       ? supabase.from("profiles").select("name").eq("id", para).maybeSingle()
       : Promise.resolve({ data: null as { name: string } | null }),
   ]);
+  // Recados de quem eu bloqueei ficam ocultos.
+  const recados = (todos ?? []).filter((r) => !bloqueados.has(enviados ? r.receiver_id : r.sender_id));
 
   return (
     <div>
@@ -81,7 +85,10 @@ export default async function RecadosPage({ searchParams }: { searchParams: Prom
                     <span className="message-time"><time dateTime={r.created_at}>{formatDate(r.created_at)}</time></span>
                   </span>
                 </Link>
-                <ApagarRecado id={r.id} />
+                <span className="btn-row">
+                  {!enviados && <Denunciar tipo="recado" alvoId={r.id} />}
+                  <ApagarRecado id={r.id} />
+                </span>
               </header>
               <div className="recado-content" dangerouslySetInnerHTML={{ __html: sanitizeHTML(r.content) }} />
               {!enviados && (

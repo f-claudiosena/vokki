@@ -7,6 +7,7 @@ import { contexto, ehMod, PAPEL_ROTULO, PRIVACIDADE_ROTULO } from "@/lib/comunid
 import { BotaoAcao } from "@/components/BotaoAcao";
 import { entrarComunidade, sairComunidade } from "../actions";
 import { AbasComunidade } from "./AbasComunidade";
+import { Denunciar } from "@/components/Denunciar";
 
 export default async function ComunidadeLayout({
   children,
@@ -73,6 +74,7 @@ export default async function ComunidadeLayout({
           </div>
           {com.description && <p className="com-hero-desc">{com.description}</p>}
           {papel === "banned" ? <p className="com-hero-desc">Você foi removido desta comunidade.</p> : botao}
+          {papel !== "owner" && <Denunciar tipo="comunidade" alvoId={id} texto="Denunciar comunidade" className="icon-btn-quiet denunciar-btn com-denunciar" />}
         </div>
       </header>
 

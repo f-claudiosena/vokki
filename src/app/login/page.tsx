@@ -100,6 +100,10 @@ export default function LoginPage() {
             </form>
           </>
         )}
+        <p className="auth-legal">
+          O Vokki é só para maiores de 18 anos. Ao entrar ou criar uma conta, você concorda com os{" "}
+          <a href="/termos">Termos de uso</a> e a <a href="/privacidade">Política de Privacidade</a>.
+        </p>
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { Modal } from "@/components/Modal";
 import { Avatar } from "@/components/Avatar";
 import { safeImageUrl } from "@/lib/safe";
 import { reduzirImagem } from "@/lib/image-processing";
+import { Denunciar } from "@/components/Denunciar";
 import {
   addGalleryComment,
   addGalleryItem,
@@ -233,6 +234,7 @@ function Lightbox({
           <div className="lightbox-info-header">
             <Avatar src={dono.avatar_url} name={dono.name} size={36} />
             <strong>{dono.name}</strong>
+            {item.user_id !== meuId && <Denunciar tipo="imagem" alvoId={item.id} />}
             <button type="button" className="lightbox-close" onClick={onClose} aria-label="Fechar">×</button>
           </div>
           {item.description && <p className="lightbox-description">{item.description}</p>}
@@ -246,6 +248,7 @@ function Lightbox({
                   <div className="comment-item-author">{c.user_id === meuId ? "Você" : c.author?.name}</div>
                   <div className="comment-item-content">{c.content}</div>
                 </div>
+                {c.user_id !== meuId && <Denunciar tipo="comentario_imagem" alvoId={c.id} texto="⚑" />}
               </div>
             ))}
           </div>

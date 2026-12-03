@@ -1,0 +1,95 @@
+import Link from "next/link";
+import { Contato, Documento } from "@/components/Documento";
+import { IDADE_MINIMA } from "@/lib/site";
+
+export const metadata = { title: "Termos de uso · Vokki" };
+
+export default function TermosPage() {
+  return (
+    <Documento titulo="Termos de uso">
+      <p>
+        Bem-vindo ao Vokki. Ao criar uma conta ou usar o site, você concorda com estes termos.
+        Leia com atenção: eles existem para manter a comunidade segura.
+      </p>
+
+      <h2>1. O que é o Vokki</h2>
+      <p>
+        O Vokki é uma rede social gratuita, sem anúncios e sem fins lucrativos, mantida por uma
+        pessoa física como projeto pessoal. Fazemos o possível para manter o site no ar e seus
+        dados seguros, mas o serviço é oferecido “como está”, sem garantia de funcionamento
+        contínuo. Recursos podem mudar ou ser encerrados.
+      </p>
+
+      <h2>2. Idade mínima: {IDADE_MINIMA} anos</h2>
+      <p>
+        O Vokki é <strong>exclusivo para maiores de {IDADE_MINIMA} anos</strong>. Ao entrar, você
+        confirma que tem {IDADE_MINIMA} anos ou mais. Contas de menores de idade são excluídas
+        quando identificadas.
+      </p>
+
+      <h2>3. Sua conta</h2>
+      <ul>
+        <li>Você é responsável pelo que acontece na sua conta. Não compartilhe sua senha.</li>
+        <li>Não se passe por outra pessoa real. Personagens de RP (Facetas) são permitidos, desde que fique claro que são ficção.</li>
+        <li>Não crie contas para fugir de uma suspensão.</li>
+      </ul>
+
+      <h2>4. O que é proibido</h2>
+      <ul>
+        <li>
+          <strong>Qualquer conteúdo sexual envolvendo menores de idade</strong>, ou personagens
+          apresentados como menores, em imagem, desenho, texto ou ficção. Tolerância zero: a conta
+          é excluída e o caso é comunicado às autoridades (SaferNet Brasil e Polícia Federal).
+        </li>
+        <li>
+          <strong>Pornografia e nudez com conotação sexual</strong>: imagens, vídeos ou textos com
+          descrição sexual explícita, inclusive em RP.
+        </li>
+        <li>Imagens íntimas de qualquer pessoa sem o consentimento dela, inclusive montagens e deepfakes.</li>
+        <li>Discurso de ódio, racismo, ameaças, assédio e perseguição.</li>
+        <li>Divulgar dados pessoais de outras pessoas (endereço, telefone, documentos).</li>
+        <li>Golpes, spam, links maliciosos e venda de produtos ou serviços ilegais.</li>
+        <li>Incentivo à automutilação, ao suicídio ou à violência real.</li>
+        <li>Publicar conteúdo que viole direitos autorais de terceiros.</li>
+      </ul>
+
+      <h2>5. Temas maduros no RP</h2>
+      <p>
+        Histórias com violência ficcional, terror, drama e romance são bem-vindas em comunidades e
+        rodas marcadas como +18, <strong>sem conteúdo sexual explícito</strong>. Cenas íntimas
+        devem ficar subentendidas (o famoso “corte de cena”).
+      </p>
+
+      <h2>6. Moderação</h2>
+      <ul>
+        <li>Use o botão <strong>Denunciar</strong> em qualquer publicação, mensagem, imagem ou perfil. Você também pode <strong>bloquear</strong> pessoas.</li>
+        <li>Podemos remover conteúdo, suspender ou excluir contas que violem estes termos, inclusive sem aviso prévio em casos graves.</li>
+        <li>Donos e moderadores de comunidades também podem remover conteúdo e membros dentro das suas comunidades.</li>
+      </ul>
+
+      <h2>7. Seu conteúdo</h2>
+      <p>
+        O que você publica continua sendo seu. Você nos autoriza apenas a guardar e exibir esse
+        conteúdo no Vokki, para as pessoas que você escolheu. Ao excluir algo ou a sua conta,
+        deixamos de exibi-lo.
+      </p>
+
+      <h2>8. Encerrar a conta</h2>
+      <p>
+        Você pode baixar seus dados e excluir sua conta a qualquer momento na página{" "}
+        <Link href="/conta">Conta</Link>. Veja a <Link href="/privacidade">Política de Privacidade</Link> para
+        saber como tratamos seus dados.
+      </p>
+
+      <h2>9. Mudanças nestes termos</h2>
+      <p>
+        Se os termos mudarem, você verá a nova versão e precisará aceitá-la no próximo acesso.
+      </p>
+
+      <h2>10. Contato e lei aplicável</h2>
+      <p>
+        Dúvidas ou pedidos: <Contato />. Estes termos seguem as leis brasileiras.
+      </p>
+    </Documento>
+  );
+}

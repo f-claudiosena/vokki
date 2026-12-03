@@ -178,7 +178,9 @@ begin
 end $$;
 revoke all on function public.vokki_apagar_comunidade(public.communities.id%type) from public, anon, authenticated;
 
-create or replace function public.vokki_excluir_minha_conta()
+-- Com p_simular = true, faz tudo e desfaz no fim (o app testa antes de apagar as imagens).
+drop function if exists public.vokki_excluir_minha_conta();
+create or replace function public.vokki_excluir_minha_conta(p_simular boolean default false)
 returns void language plpgsql security definer set search_path = public, auth as $$
 declare
   eu uuid := auth.uid();
@@ -243,6 +245,7 @@ begin
   delete from vokki_admins where user_id = eu;
   delete from profiles where id = eu;
   delete from auth.users where id = eu;
+  if p_simular then raise exception 'simulacao_ok'; end if;
 end $$;
 
 -- 6) Storage: administradores podem apagar imagens denunciadas -----------------
