@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Modal } from "@/components/Modal";
 import { Avatar } from "@/components/Avatar";
 import { safeImageUrl } from "@/lib/safe";
+import { reduzirImagem } from "@/lib/image-processing";
 import {
   addGalleryComment,
   addGalleryItem,
@@ -147,9 +148,22 @@ function UploadModal({ open, onClose }: { open: boolean; onClose: () => void }) 
             accept="image/jpeg,image/png,image/webp,image/gif"
             required
             hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
+            onChange={async (e) => {
+              const input = e.currentTarget;
+              const f = input.files?.[0];
               setPreview(f ? URL.createObjectURL(f) : null);
+              if (!f) return;
+              // Reduz no navegador antes de enviar: poupa espaço no Storage e banda.
+              try {
+                const pronta = await reduzirImagem(f);
+                if (pronta !== f) {
+                  const dt = new DataTransfer();
+                  dt.items.add(pronta);
+                  input.files = dt.files;
+                }
+              } catch {
+                /* se falhar, envia o original; o servidor ainda checa tipo e tamanho */
+              }
             }}
           />
         </label>
