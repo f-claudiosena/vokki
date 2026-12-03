@@ -1,0 +1,236 @@
+/* ===================================================================
+   Temas do Vokki — arte original em CSS/SVG (paletas e padrões
+   inspirados; nenhuma imagem ou logo oficial). Gerado e revisado à mão.
+   Cada tema define as variáveis de cor e um fundo (--tema-fundo).
+   O elemento .tema-fx carrega o efeito animado opcional.
+   =================================================================== */
+
+.app-root {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--tema-fundo, var(--bg));
+  background-attachment: fixed;
+}
+.tema-fx { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+[data-escuro] { color-scheme: dark; }
+
+/* Cabeçalho translúcido nos temas com fundo desenhado */
+:where([data-tema]:not([data-tema="padrao"])) .app-header {
+  background: color-mix(in srgb, var(--cream) 86%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+:where([data-tema]:not([data-tema="padrao"])) .bottom-nav {
+  background: color-mix(in srgb, var(--cream) 92%, transparent);
+  backdrop-filter: blur(10px);
+}
+:where([data-tema]:not([data-tema="padrao"])) .app-brand { color: var(--chamomile-deep); }
+
+/* Ajustes gerais para temas escuros */
+[data-escuro] .modal-overlay { background: rgba(0, 0, 0, 0.65); }
+[data-escuro] .topic-row-event { color: #8fc2f0; }
+[data-escuro] .gallery-card-delete { background: var(--cream); color: var(--ink); }
+[data-escuro] .com-hero .btn-secondary,
+[data-escuro] .com-hero .community-badge:not(.publica):not(.moderada):not(.privada) { color: #222; }
+[data-escuro] .google-btn { background: #fff; }
+.com-hero .btn-secondary { color: #222; }
+
+/* ---------- Ninja da Folha ---------- */
+[data-tema="folha"] {
+  --bg: #fff1e0; --cream: #fffaf3; --ink: #2b1a0c; --ink-soft: #6e4a26; --ink-faint: #a07850;
+  --chamomile: #f47a1f; --chamomile-deep: #c95400; --chamomile-soft: #ffe1c2;
+  --line: rgba(43, 26, 12, 0.12); --line-soft: rgba(43, 26, 12, 0.06); --danger: #c0392b;
+  --tema-fundo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E %3Cpath d='M120 30 q18 6 22 26 q-20 4 -30 -8 q-6 -8 8 -18z' fill='%233f8f3a' fill-opacity='0.10'/%3E %3Cpath d='M30 118 q14 -2 24 12 q-14 10 -26 0 q-6 -6 2 -12z' fill='%233f8f3a' fill-opacity='0.08'/%3E%3C/svg%3E") 0 0 / 230px 230px, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E %3Cpath d='M48 48 m0 -3 a3 3 0 1 1 -3 3 a6 6 0 1 0 6 -6 a9 9 0 1 1 -9 9 a12 12 0 1 0 12 -12 a15 15 0 1 1 -15 15' fill='none' stroke='%23f47a1f' stroke-opacity='0.11' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 40px 60px / 150px 150px,
+    linear-gradient(180deg, #ffd8ad 0%, #fff1e0 38%, #fff1e0 100%);
+}
+[data-tema="folha"] .app-header { border-bottom: 3px solid #1f2a44; }
+[data-tema="folha"] .top-tab.active { background: #f47a1f; color: #fff; }
+
+/* ---------- Infinito Azul ---------- */
+[data-tema="infinito"] {
+  --bg: #070b14; --cream: #0e1522; --ink: #e8f1ff; --ink-soft: #9fb3d1; --ink-faint: #62789a;
+  --chamomile: #4cc3ff; --chamomile-deep: #8be0ff; --chamomile-soft: rgba(76, 195, 255, 0.14);
+  --line: rgba(140, 200, 255, 0.14); --line-soft: rgba(140, 200, 255, 0.06); --danger: #ff6b6b;
+  --tema-fundo: repeating-radial-gradient(circle at 50% 42%, transparent 0 46px, rgba(76, 195, 255, 0.05) 47px 48px),
+    radial-gradient(ellipse at 50% 0%, #10213d 0%, #070b14 60%);
+}
+[data-tema="infinito"] .tema-fx {
+  background: radial-gradient(circle at 50% 42%, rgba(76, 195, 255, 0.22), transparent 38%);
+  animation: tema-pulso 7s ease-in-out infinite;
+}
+[data-tema="infinito"] .app-brand { text-shadow: 0 0 14px rgba(76, 195, 255, 0.7); }
+[data-tema="infinito"] .message-avatar { box-shadow: 0 0 0 2px #0e1522, 0 0 0 3px rgba(76, 195, 255, 0.7), 0 0 14px rgba(76, 195, 255, 0.45); }
+
+/* ---------- Respiração da Água ---------- */
+[data-tema="agua"] {
+  --bg: #e8f3f2; --cream: #fbfdfd; --ink: #10221f; --ink-soft: #3d5a56; --ink-faint: #7a948f;
+  --chamomile: #1f8a70; --chamomile-deep: #146c57; --chamomile-soft: #d3ece5;
+  --line: rgba(16, 34, 31, 0.12); --line-soft: rgba(16, 34, 31, 0.05); --danger: #b03a2e;
+  --tema-fundo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E %3Cpath d='M0 14 Q15 2 30 14 T60 14 T90 14 T120 14' fill='none' stroke='%232f7fd0' stroke-opacity='0.09' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 160px 46px, linear-gradient(180deg, #d6ecef, #e8f3f2 40%);
+}
+[data-tema="agua"] .app-header {
+  background: repeating-conic-gradient(#1f6b55 0 25%, #151515 0 50%) top left / 14px 14px repeat-x,
+    color-mix(in srgb, var(--cream) 88%, transparent);
+  padding-top: calc(1rem + 7px);
+}
+[data-tema="agua"] .tema-fx {
+  top: auto; height: 120px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='60' viewBox='0 0 200 60'%3E %3Cpath d='M0 30 Q25 10 50 30 T100 30 T150 30 T200 30' fill='none' stroke='%232f7fd0' stroke-opacity='0.35' stroke-width='3'/%3E %3Cpath d='M0 44 Q25 26 50 44 T100 44 T150 44 T200 44' fill='none' stroke='%235aa9e6' stroke-opacity='0.25' stroke-width='2'/%3E%3C/svg%3E") 0 100% / 200px 60px repeat-x;
+  animation: tema-deriva 14s linear infinite;
+}
+
+/* ---------- Flor de Glicínia ---------- */
+[data-tema="glicinia"] {
+  --bg: #f6f0fa; --cream: #fffcff; --ink: #2d1e36; --ink-soft: #6a5579; --ink-faint: #a593b3;
+  --chamomile: #a678d4; --chamomile-deep: #7c4fb0; --chamomile-soft: #ecdff7;
+  --line: rgba(45, 30, 54, 0.12); --line-soft: rgba(45, 30, 54, 0.05); --danger: #b8325e;
+  --tema-fundo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='170' viewBox='0 0 140 170'%3E %3Cg fill='%23a678d4'%3E%3Ccircle cx='30' cy='10' r='6' fill-opacity='0.45'/%3E%3Ccircle cx='24' cy='24' r='5' fill-opacity='0.26'/%3E%3Ccircle cx='34' cy='26' r='5' fill-opacity='0.26'/%3E %3Ccircle cx='28' cy='38' r='4.5' fill-opacity='0.22'/%3E%3Ccircle cx='32' cy='50' r='4' fill-opacity='0.18'/%3E%3Ccircle cx='29' cy='61' r='3' fill-opacity='0.14'/%3E%3Ccircle cx='31' cy='70' r='2.5' fill-opacity='0.10'/%3E %3Ccircle cx='100' cy='8' r='6' fill-opacity='0.24'/%3E%3Ccircle cx='94' cy='21' r='5' fill-opacity='0.2'/%3E%3Ccircle cx='105' cy='23' r='5' fill-opacity='0.2'/%3E %3Ccircle cx='99' cy='35' r='4' fill-opacity='0.16'/%3E%3Ccircle cx='101' cy='46' r='3' fill-opacity='0.12'/%3E%3C/g%3E %3Cpath d='M10 2 Q70 14 135 2' stroke='%236d8f4e' stroke-opacity='0.25' stroke-width='2' fill='none'/%3E%3C/svg%3E") 0 72px / 182px 221px repeat-x, linear-gradient(180deg, #efe3f8, #f6f0fa 30%);
+}
+[data-tema="glicinia"] .tema-fx {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='300' viewBox='0 0 260 300'%3E %3Cg fill='%23b68ce0'%3E%3Cellipse cx='30' cy='40' rx='6' ry='3.5' transform='rotate(30 30 40)' fill-opacity='0.45'/%3E %3Cellipse cx='140' cy='110' rx='5' ry='3' transform='rotate(-20 140 110)' fill-opacity='0.4'/%3E %3Cellipse cx='220' cy='200' rx='6' ry='3.4' transform='rotate(50 220 200)' fill-opacity='0.4'/%3E %3Cellipse cx='80' cy='250' rx='5' ry='3' transform='rotate(10 80 250)' fill-opacity='0.35'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 260px 300px;
+  animation: tema-queda 30s linear infinite;
+  opacity: 0.8;
+}
+
+/* ---------- Mar Aberto ---------- */
+[data-tema="mar"] {
+  --bg: #e6f5fc; --cream: #ffffff; --ink: #0f2a3d; --ink-soft: #3f5f74; --ink-faint: #7c98aa;
+  --chamomile: #e63b2e; --chamomile-deep: #b82a20; --chamomile-soft: #ffeccc;
+  --line: rgba(15, 42, 61, 0.12); --line-soft: rgba(15, 42, 61, 0.05); --danger: #b82a20;
+  --tema-fundo: radial-gradient(circle at 88% 16%, rgba(255, 222, 110, 0.95) 0 30px, rgba(255, 214, 90, 0.35) 36px, rgba(255, 214, 90, 0.10) 80px, transparent 150px),
+    linear-gradient(180deg, #bfe6fb 0%, #e6f5fc 45%, #d1ecf7 100%);
+}
+[data-tema="mar"] .app-header { border-bottom: 3px solid #f2c94c; }
+[data-tema="mar"] .tema-fx {
+  top: auto; height: 90px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='90' viewBox='0 0 240 90'%3E %3Cpath d='M0 40 Q30 20 60 40 T120 40 T180 40 T240 40 V90 H0Z' fill='%231d6fa5' fill-opacity='0.22'/%3E %3Cpath d='M0 58 Q30 40 60 58 T120 58 T180 58 T240 58 V90 H0Z' fill='%230f4f7d' fill-opacity='0.28'/%3E%3C/svg%3E") 0 100% / 240px 90px repeat-x;
+  animation: tema-deriva-mar 10s linear infinite;
+}
+[data-tema="mar"] .top-tab.active { background: #e63b2e; color: #fff; }
+
+/* ---------- Punk Rosa ---------- */
+[data-tema="punk"] {
+  --bg: #140a12; --cream: #1f1119; --ink: #ffe6f3; --ink-soft: #e0a8c6; --ink-faint: #9c6c86;
+  --chamomile: #ff3ea5; --chamomile-deep: #ff7cc4; --chamomile-soft: rgba(255, 62, 165, 0.16);
+  --line: rgba(255, 62, 165, 0.22); --line-soft: rgba(255, 62, 165, 0.08); --danger: #ff5a5a;
+  --tema-fundo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70' viewBox='0 0 70 70'%3E %3Cpath d='M35 8 l4 12 12 0 -10 7 4 12 -10 -8 -10 8 4 -12 -10 -7 12 0z' fill='%23ff3ea5' fill-opacity='0.10'/%3E%3C/svg%3E") 0 0 / 70px 70px,
+    repeating-linear-gradient(-45deg, rgba(255, 62, 165, 0.05) 0 14px, transparent 14px 28px),
+    linear-gradient(180deg, #24101d, #140a12 50%);
+}
+[data-tema="punk"] .app-brand { text-shadow: 0 0 6px #ff3ea5, 0 0 18px rgba(255, 62, 165, 0.6); color: #ffd1ea; }
+[data-tema="punk"] .app-header {
+  border-bottom: 0;
+  background: repeating-conic-gradient(#ff3ea5 0 25%, #111 0 50%) bottom left / 12px 12px repeat-x,
+    color-mix(in srgb, var(--cream) 90%, transparent);
+  padding-bottom: calc(1rem + 6px);
+}
+[data-tema="punk"] .view-title { text-shadow: 0 0 10px rgba(255, 62, 165, 0.5); }
+
+/* ---------- Tordo em Chamas ---------- */
+[data-tema="tordo"] {
+  --bg: #121011; --cream: #1c1819; --ink: #f3e9e0; --ink-soft: #bfae9f; --ink-faint: #7d6f64;
+  --chamomile: #ff7a1a; --chamomile-deep: #ffa45c; --chamomile-soft: rgba(255, 122, 26, 0.15);
+  --line: rgba(255, 164, 92, 0.16); --line-soft: rgba(255, 164, 92, 0.06); --danger: #ff5a4a;
+  --tema-fundo: radial-gradient(ellipse at 50% 120%, rgba(255, 98, 0, 0.35) 0%, rgba(255, 98, 0, 0.08) 40%, transparent 65%),
+    linear-gradient(180deg, #0d0b0c, #121011 60%, #1a0f0a);
+}
+[data-tema="tordo"] .tema-fx {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400' viewBox='0 0 300 400'%3E %3Cg fill='%23ff8a2a'%3E%3Ccircle cx='30' cy='380' r='2' fill-opacity='0.8'/%3E%3Ccircle cx='90' cy='300' r='1.5' fill-opacity='0.6'/%3E%3Ccircle cx='150' cy='350' r='2.2' fill-opacity='0.7'/%3E %3Ccircle cx='210' cy='260' r='1.4' fill-opacity='0.5'/%3E%3Ccircle cx='270' cy='330' r='1.8' fill-opacity='0.7'/%3E%3Ccircle cx='60' cy='180' r='1.2' fill-opacity='0.4'/%3E %3Ccircle cx='180' cy='120' r='1.6' fill-opacity='0.4'/%3E%3Ccircle cx='250' cy='60' r='1.1' fill-opacity='0.3'/%3E%3Ccircle cx='110' cy='40' r='1.3' fill-opacity='0.3'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 300px 400px;
+  animation: tema-subida 22s linear infinite;
+}
+[data-tema="tordo"] .app-brand { text-shadow: 0 0 12px rgba(255, 122, 26, 0.6); }
+
+/* ---------- País das Maravilhas ---------- */
+[data-tema="maravilhas"] {
+  --bg: #eef7f6; --cream: #fffdf8; --ink: #1d2433; --ink-soft: #535d73; --ink-faint: #8e96a8;
+  --chamomile: #3aa6b9; --chamomile-deep: #24798a; --chamomile-soft: #d8f0f3;
+  --line: rgba(29, 36, 51, 0.12); --line-soft: rgba(29, 36, 51, 0.05); --danger: #c0392b;
+  --tema-fundo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' font-family='serif' font-size='22'%3E %3Ctext x='12' y='34' fill='%23c0392b' fill-opacity='0.13'%3E%E2%99%A5%3C/text%3E%3Ctext x='70' y='34' fill='%231d2433' fill-opacity='0.10'%3E%E2%99%A0%3C/text%3E %3Ctext x='40' y='90' fill='%23c0392b' fill-opacity='0.13'%3E%E2%99%A6%3C/text%3E%3Ctext x='94' y='96' fill='%231d2433' fill-opacity='0.10'%3E%E2%99%A3%3C/text%3E%3C/svg%3E") 0 0 / 120px 120px,
+    linear-gradient(180deg, #e2f2f4, #eef7f6 40%);
+}
+[data-tema="maravilhas"] .app-header {
+  border-bottom: 0;
+  background: repeating-conic-gradient(#1d2433 0 25%, #fffdf8 0 50%) bottom left / 10px 10px repeat-x,
+    color-mix(in srgb, var(--cream) 90%, transparent);
+  padding-bottom: calc(1rem + 5px);
+}
+[data-tema="maravilhas"] .notif-count { background: #c0392b; }
+
+/* ---------- Biblioteca Encantada ---------- */
+[data-tema="biblioteca"] {
+  --bg: #efe4cf; --cream: #faf3e3; --ink: #2e2216; --ink-soft: #6b553b; --ink-faint: #a08a6c;
+  --chamomile: #8b2e2e; --chamomile-deep: #6e1f1f; --chamomile-soft: #ecd9c0;
+  --line: rgba(46, 34, 22, 0.15); --line-soft: rgba(46, 34, 22, 0.06); --danger: #8b2e2e;
+  --tema-fundo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E %3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E %3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.24 0 0 0 0 0.10 0 0 0 0.10 0'/%3E%3C/filter%3E %3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px 180px, radial-gradient(ellipse at 50% 0%, #f7eedb, #efe4cf 55%, #e2d3b5);
+}
+[data-tema="biblioteca"] .tema-fx {
+  background: radial-gradient(circle at 6% 92%, rgba(255, 190, 90, 0.28), transparent 22%),
+    radial-gradient(circle at 96% 10%, rgba(255, 190, 90, 0.2), transparent 18%);
+  animation: tema-vela 4s ease-in-out infinite alternate;
+}
+[data-tema="biblioteca"] .view-title, [data-tema="biblioteca"] .topico-titulo { font-style: italic; }
+
+/* ---------- Leão Dourado ---------- */
+[data-tema="leao"] {
+  --bg: #1e0707; --cream: #2b0c0c; --ink: #f8ecd2; --ink-soft: #d9bf8f; --ink-faint: #9c7f58;
+  --chamomile: #d3a625; --chamomile-deep: #f0c75e; --chamomile-soft: rgba(211, 166, 37, 0.15);
+  --line: rgba(211, 166, 37, 0.22); --line-soft: rgba(211, 166, 37, 0.08); --danger: #ff6b5a;
+  --tema-fundo: linear-gradient(160deg, transparent 0 44%, rgba(211, 166, 37, 0.10) 44% 47%, transparent 47% 49%, rgba(211, 166, 37, 0.06) 49% 50%, transparent 50%),
+    radial-gradient(ellipse at 50% 0%, #4a0f0f, #1e0707 65%);
+}
+[data-tema="leao"] .app-header { border-bottom: 2px solid #d3a625; }
+
+/* ---------- Serpente de Prata ---------- */
+[data-tema="serpente"] {
+  --bg: #071a12; --cream: #0f2419; --ink: #e6efe9; --ink-soft: #a9bdb1; --ink-faint: #6c8577;
+  --chamomile: #2e8b57; --chamomile-deep: #8fd8ad; --chamomile-soft: rgba(46, 139, 87, 0.18);
+  --line: rgba(169, 189, 177, 0.16); --line-soft: rgba(169, 189, 177, 0.06); --danger: #ff6b6b;
+  --tema-fundo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='16' viewBox='0 0 28 16'%3E %3Cpath d='M0 16 A14 14 0 0 1 28 16 M-14 8 A14 14 0 0 1 14 8 M14 8 A14 14 0 0 1 42 8' fill='none' stroke='%239fb3a8' stroke-opacity='0.10' stroke-width='1'/%3E%3C/svg%3E") 0 0 / 28px 16px, radial-gradient(ellipse at 50% 0%, #12361f, #071a12 65%);
+}
+[data-tema="serpente"] .app-header { border-bottom: 2px solid #9fb3a8; }
+
+/* ---------- Noite Gótica ---------- */
+[data-tema="gotico"] {
+  --bg: #0b0a10; --cream: #15131c; --ink: #e3dced; --ink-soft: #a49bb3; --ink-faint: #6d6578;
+  --chamomile: #9d5cff; --chamomile-deep: #c39bff; --chamomile-soft: rgba(157, 92, 255, 0.15);
+  --line: rgba(157, 92, 255, 0.18); --line-soft: rgba(157, 92, 255, 0.07); --danger: #ff5c7a;
+  --tema-fundo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'%3E %3Cpath d='M60 60 q6 -6 12 0 q4 -8 10 -2 q6 -4 8 4 q-8 -2 -10 4 q-6 -4 -10 2 q-4 -6 -10 -2 q0 -4 0 -6z' fill='%23000' fill-opacity='0.55'/%3E %3Cpath d='M200 120 q5 -5 10 0 q3 -6 8 -2 q5 -3 6 3 q-6 -1 -8 3 q-5 -3 -8 2 q-3 -5 -8 -2 q0 -3 0 -4z' fill='%23000' fill-opacity='0.45'/%3E%3C/svg%3E") 2% 60% / 300px 200px no-repeat,
+    radial-gradient(circle at 9% 72%, #f4f0ff 0 22px, rgba(220, 210, 255, 0.35) 26px, rgba(196, 180, 255, 0.10) 60px, transparent 120px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='%23ffffff'%3E %3Ccircle cx='20' cy='30' r='1' fill-opacity='0.7'/%3E%3Ccircle cx='90' cy='12' r='0.8' fill-opacity='0.5'/%3E%3Ccircle cx='160' cy='60' r='1.2' fill-opacity='0.6'/%3E %3Ccircle cx='60' cy='120' r='0.7' fill-opacity='0.4'/%3E%3Ccircle cx='200' cy='150' r='1' fill-opacity='0.6'/%3E%3Ccircle cx='120' cy='190' r='0.8' fill-opacity='0.5'/%3E %3Ccircle cx='30' cy='200' r='1.1' fill-opacity='0.5'/%3E%3Ccircle cx='140' cy='110' r='0.6' fill-opacity='0.4'/%3E%3C/svg%3E") 0 0 / 220px 220px,
+    linear-gradient(180deg, #120f1c, #0b0a10 60%);
+}
+[data-tema="gotico"] .tema-fx {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='%23ffffff'%3E %3Ccircle cx='20' cy='30' r='1' fill-opacity='0.7'/%3E%3Ccircle cx='90' cy='12' r='0.8' fill-opacity='0.5'/%3E%3Ccircle cx='160' cy='60' r='1.2' fill-opacity='0.6'/%3E %3Ccircle cx='60' cy='120' r='0.7' fill-opacity='0.4'/%3E%3Ccircle cx='200' cy='150' r='1' fill-opacity='0.6'/%3E%3Ccircle cx='120' cy='190' r='0.8' fill-opacity='0.5'/%3E %3Ccircle cx='30' cy='200' r='1.1' fill-opacity='0.5'/%3E%3Ccircle cx='140' cy='110' r='0.6' fill-opacity='0.4'/%3E%3C/svg%3E") 110px 60px / 220px 220px;
+  animation: tema-brilho 5s ease-in-out infinite alternate;
+}
+
+/* ---------- Personalizado ---------- */
+[data-tema="custom"] {
+  --bg: var(--c-fundo, #f7f4ed);
+  --cream: color-mix(in srgb, var(--bg) 35%, #ffffff);
+  --ink: #23211d; --ink-soft: #5f5a52; --ink-faint: #9a948a;
+  --chamomile: var(--c-pri, #c9a96e);
+  --chamomile-deep: color-mix(in srgb, var(--c-pri, #c9a96e) 78%, #000000);
+  --chamomile-soft: color-mix(in srgb, var(--c-pri, #c9a96e) 18%, transparent);
+  --line: rgba(0, 0, 0, 0.12); --line-soft: rgba(0, 0, 0, 0.05);
+}
+[data-tema="custom"][data-escuro] {
+  --cream: color-mix(in srgb, var(--bg) 88%, #ffffff);
+  --ink: #f1eee8; --ink-soft: #bdb7ad; --ink-faint: #8a847a;
+  --chamomile-deep: color-mix(in srgb, var(--c-pri, #c9a96e) 70%, #ffffff);
+  --line: rgba(255, 255, 255, 0.14); --line-soft: rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- Animações ---------- */
+@keyframes tema-pulso { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes tema-deriva { from { background-position: 0 100%; } to { background-position: 200px 100%; } }
+@keyframes tema-deriva-mar { from { background-position: 0 100%; } to { background-position: -240px 100%; } }
+@keyframes tema-queda { from { background-position: 0 0; } to { background-position: 60px 300px; } }
+@keyframes tema-subida { from { background-position: 0 0; } to { background-position: 0 -400px; } }
+@keyframes tema-vela { from { opacity: 0.7; } to { opacity: 1; } }
+@keyframes tema-brilho { from { opacity: 0.2; } to { opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) {
+  .tema-fx { animation: none !important; }
+}

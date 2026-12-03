@@ -1,243 +1,161 @@
 "use client";
 
-// ThemeManager — página de Temas. Portado do renderTemas() do
-// index.html original, com pré-visualização e salvamento em localStorage.
-import { useEffect, useState } from "react";
-import { Modal } from "./Modal";
-import { safeHexColor } from "@/lib/safe";
+// Página de Temas: miniaturas reais de cada tema, pré-visualização ao vivo
+// no app inteiro e salvamento na conta (vale em qualquer aparelho).
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { resolverTema, TEMAS, type CoresCustom, type TemaSalvo } from "@/lib/temas";
+import { salvarTema } from "@/app/(app)/temas/actions";
 
-type ThemeId = "default" | "gothic" | "naruto" | "grifinoria" | "sonserina" | "custom";
+const CORES_PADRAO: CoresCustom = { primaria: "#c9a96e", fundo: "#f7f4ed" };
 
-const THEMES: { id: ThemeId; name: string; desc: string; style: React.CSSProperties; icon: string }[] = [
-  {
-    id: "default",
-    name: "Padrão (Camomila)",
-    desc: "original",
-    style: { background: "#f7f4ed", color: "#a8893f" },
-    icon: "C",
-  },
-  {
-    id: "gothic",
-    name: "Tema Gótico",
-    desc: "escuro com corvos",
-    style: { background: "#1a1a1a", color: "#8a2be2" },
-    icon: "G",
-  },
-  {
-    id: "naruto",
-    name: "Tema Naruto",
-    desc: "fundo anime",
-    style: {
-      background: "url('https://i.pinimg.com/736x/06/d2/51/06d25130f5c84e4e6f33e91d2f5a8e08.jpg') center/cover",
-      color: "#fff",
-    },
-    icon: "N",
-  },
-  {
-    id: "grifinoria",
-    name: "Grifinória",
-    desc: "vermelho e dourado",
-    style: {
-      background: "linear-gradient(160deg, #740001 45%, #d3a625 45%, #d3a625 55%, #740001 55%)",
-      color: "#fbf4e4",
-    },
-    icon: "G",
-  },
-  {
-    id: "sonserina",
-    name: "Sonserina",
-    desc: "verde e prata",
-    style: {
-      background: "linear-gradient(160deg, #0d2818 45%, #5d5d5d 45%, #5d5d5d 55%, #0d2818 55%)",
-      color: "#f0f4ef",
-    },
-    icon: "S",
-  },
-  {
-    id: "custom",
-    name: "Cores Personalizadas",
-    desc: "escolher hex",
-    style: { background: "linear-gradient(135deg, #c9a96e 50%, #f7f4ed 50%)", color: "#fff" },
-    icon: "+",
-  },
-];
-
-function readSavedTheme(): ThemeId {
-  if (typeof window === "undefined") return "default";
-  const raw = localStorage.getItem("vokki_theme");
-  if (!raw) return "default";
-  try {
-    const parsed = JSON.parse(raw);
-    if (parsed.type === "custom") return "custom";
-  } catch {
-    // não é JSON — é o nome do tema
-  }
-  return (["gothic", "naruto", "grifinoria", "sonserina"].includes(raw) ? raw : "default") as ThemeId;
+function aplicarNoApp(t: TemaSalvo) {
+  const el = document.querySelector<HTMLElement>(".app-root");
+  if (!el) return;
+  const r = resolverTema(t);
+  el.dataset.tema = r.id;
+  if (r.escuro) el.dataset.escuro = "";
+  else delete el.dataset.escuro;
+  el.style.removeProperty("--c-pri");
+  el.style.removeProperty("--c-fundo");
+  for (const [k, v] of Object.entries(r.estilo ?? {})) el.style.setProperty(k, v);
 }
 
-/** Aplica o tema salvo neste navegador ao abrir qualquer página logada. */
-export function ThemeApplier() {
-  useEffect(() => {
-    const tema = readSavedTheme();
-    if (tema !== "custom") return applyTheme(tema);
-    try {
-      const { colors } = JSON.parse(localStorage.getItem("vokki_theme") || "{}");
-      applyTheme("custom", {
-        primary: safeHexColor(colors?.primary, "#c9a96e"),
-        secondary: safeHexColor(colors?.secondary, "#f7f4ed"),
-      });
-    } catch {
-      applyTheme("default");
-    }
-  }, []);
-  return null;
+const mesmo = (a: TemaSalvo, b: TemaSalvo) =>
+  a.id === b.id && (a.id !== "custom" || (a.cores?.primaria === b.cores?.primaria && a.cores?.fundo === b.cores?.fundo));
+
+function Miniatura({ tema }: { tema: TemaSalvo }) {
+  const r = resolverTema(tema);
+  return (
+    <div className="tema-mini" data-tema={r.id} data-escuro={r.escuro ? "" : undefined}
+      style={r.estilo as React.CSSProperties | undefined} aria-hidden="true">
+      <div className="tema-fx" />
+      <div className="mini-header"><span className="mini-marca" /><span className="mini-aba" /></div>
+      <div className="mini-card">
+        <span className="mini-avatar" />
+        <span className="mini-linhas"><span className="mini-linha" /><span className="mini-linha curta" /></span>
+      </div>
+      <div className="mini-card"><span className="mini-linha" /><span className="mini-botao" /></div>
+    </div>
+  );
 }
 
-function applyTheme(theme: ThemeId, colors?: { primary: string; secondary: string }) {
-  const body = document.body;
-  body.classList.remove("theme-gothic", "theme-naruto", "theme-grifinoria", "theme-sonserina", "theme-custom");
-  const root = document.documentElement;
-  root.style.removeProperty("--chamomile");
-  root.style.removeProperty("--chamomile-deep");
-  root.style.removeProperty("--chamomile-soft");
-  root.style.removeProperty("--bg");
+export function ThemeManager({ atual }: { atual: TemaSalvo }) {
+  const router = useRouter();
+  const [escolhido, setEscolhido] = useState<TemaSalvo>(atual);
+  const [cores, setCores] = useState<CoresCustom>(atual.cores ?? CORES_PADRAO);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [pendente, start] = useTransition();
+  const salvoRef = useRef(atual);
+  salvoRef.current = atual;
 
-  if (theme === "gothic") body.classList.add("theme-gothic");
-  else if (theme === "naruto") body.classList.add("theme-naruto");
-  else if (theme === "grifinoria") body.classList.add("theme-grifinoria");
-  else if (theme === "sonserina") body.classList.add("theme-sonserina");
-  else if (theme === "custom" && colors) {
-    body.classList.add("theme-custom");
-    root.style.setProperty("--chamomile", colors.primary);
-    root.style.setProperty("--chamomile-deep", colors.primary);
-    root.style.setProperty("--chamomile-soft", colors.primary + "33");
-    root.style.setProperty("--bg", colors.secondary);
-  }
-}
+  // Ao sair da página sem salvar, volta ao tema salvo.
+  useEffect(() => () => aplicarNoApp(salvoRef.current), []);
 
-export function ThemeManager() {
-  const [selected, setSelected] = useState<ThemeId>("default");
-  const [customOpen, setCustomOpen] = useState(false);
-  const [primary, setPrimary] = useState("#c9a96e");
-  const [secondary, setSecondary] = useState("#f7f4ed");
-
-  useEffect(() => {
-    const saved = readSavedTheme();
-    setSelected(saved);
-    if (saved === "custom") {
-      const raw = localStorage.getItem("vokki_theme");
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          if (parsed.colors) {
-            setPrimary(parsed.colors.primary);
-            setSecondary(parsed.colors.secondary);
-            applyTheme("custom", parsed.colors);
-          }
-        } catch {}
-      }
-    } else {
-      applyTheme(saved);
-    }
-  }, []);
-
-  function selectTheme(id: ThemeId) {
-    setSelected(id);
-    if (id === "custom") {
-      setCustomOpen(true);
-    } else {
-      applyTheme(id);
-    }
+  function escolher(t: TemaSalvo) {
+    setEscolhido(t);
+    setMsg(null);
+    aplicarNoApp(t);
   }
 
-  function saveTheme() {
-    if (selected === "custom") {
-      setCustomOpen(true);
-      return;
-    }
-    if (selected === "default") {
-      localStorage.removeItem("vokki_theme");
-    } else {
-      localStorage.setItem("vokki_theme", selected);
-    }
-    applyTheme(selected);
-    alert("Tema salvo com sucesso!");
+  function mudarCor(campo: keyof CoresCustom, valor: string) {
+    const novas = { ...cores, [campo]: valor };
+    setCores(novas);
+    escolher({ id: "custom", cores: novas });
   }
 
-  function saveCustom() {
-    const colors = { primary, secondary };
-    localStorage.setItem("vokki_theme", JSON.stringify({ type: "custom", colors }));
-    applyTheme("custom", colors);
-    setCustomOpen(false);
-    alert("Tema salvo com sucesso!");
+  function salvar() {
+    start(async () => {
+      const r = await salvarTema(escolhido);
+      if (r.error) return setMsg(r.error);
+      salvoRef.current = escolhido;
+      setMsg("Tema salvo na sua conta.");
+      router.refresh();
+    });
   }
+
+  function desfazer() {
+    setEscolhido(atual);
+    if (atual.cores) setCores(atual.cores);
+    aplicarNoApp(atual);
+    setMsg(null);
+  }
+
+  const alterado = !mesmo(escolhido, atual);
+  const nomeEscolhido = escolhido.id === "custom" ? "Cores personalizadas" : TEMAS.find((t) => t.id === escolhido.id)?.nome;
 
   return (
     <div>
       <div className="view-header">
-        <div className="view-title">Temas</div>
-        <button className="btn btn-primary" style={{ width: "auto" }} onClick={saveTheme}>
-          Salvar Tema
-        </button>
-      </div>
-      <p style={{ marginBottom: "1.5rem", color: "var(--ink-soft)", fontSize: "0.9rem" }}>
-        Clique em um tema para pré-visualizar. Se gostar, clique em "Salvar Tema" no topo.
-      </p>
-      <div className="gallery-grid">
-        {THEMES.map((t) => (
-          <div
-            key={t.id}
-            className={`gallery-card theme-card ${selected === t.id ? "selected" : ""}`}
-            style={{ cursor: "pointer" }}
-            onClick={() => selectTheme(t.id)}
-          >
-            <div className="gallery-card-image" style={{ ...t.style, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <div className="gallery-card-image-placeholder" style={{ textShadow: "2px 2px 4px rgba(0,0,0,0.5)" }}>
-                {t.icon}
-              </div>
-            </div>
-            <div className="gallery-card-info">
-              <div className="gallery-card-name">{t.name}</div>
-              <div className="gallery-card-meta">{t.desc}</div>
-            </div>
-          </div>
-        ))}
+        <div>
+          <div className="view-title">Temas</div>
+          <div className="view-subtitle">Clique para ver no site inteiro. Salve para usar em qualquer aparelho.</div>
+        </div>
       </div>
 
-      <Modal open={customOpen} onClose={() => setCustomOpen(false)} title="Cores Personalizadas">
-        <div style={{ display: "flex", gap: "1.5rem", justifyContent: "center", margin: "1.5rem 0" }}>
-          <div style={{ textAlign: "center" }}>
-            <label className="form-label" style={{ marginBottom: "0.5rem" }}>
-              Cor Primária (Botões)
-            </label>
-            <input
-              type="color"
-              value={primary}
-              onChange={(e) => setPrimary(e.target.value)}
-              style={{ width: "100px", height: "100px", border: "none", borderRadius: "0.5rem", cursor: "pointer", background: "none" }}
-            />
-          </div>
-          <div style={{ textAlign: "center" }}>
-            <label className="form-label" style={{ marginBottom: "0.5rem" }}>
-              Cor Secundária (Fundo)
-            </label>
-            <input
-              type="color"
-              value={secondary}
-              onChange={(e) => setSecondary(e.target.value)}
-              style={{ width: "100px", height: "100px", border: "none", borderRadius: "0.5rem", cursor: "pointer", background: "none" }}
-            />
-          </div>
+      <div className="tema-grid" role="radiogroup" aria-label="Temas">
+        {TEMAS.map((t) => {
+          const ativo = escolhido.id === t.id;
+          return (
+            <button key={t.id} type="button" role="radio" aria-checked={ativo}
+              className={`tema-card ${ativo ? "ativo" : ""}`} onClick={() => escolher({ id: t.id })}>
+              <Miniatura tema={{ id: t.id }} />
+              <span className="tema-info">
+                <span className="tema-nome">
+                  {t.nome}
+                  {atual.id === t.id && <span className="tema-selo">em uso</span>}
+                </span>
+                <span className="tema-insp">{t.inspiracao}</span>
+              </span>
+            </button>
+          );
+        })}
+
+        <button type="button" role="radio" aria-checked={escolhido.id === "custom"}
+          className={`tema-card ${escolhido.id === "custom" ? "ativo" : ""}`}
+          onClick={() => escolher({ id: "custom", cores })}>
+          <Miniatura tema={{ id: "custom", cores }} />
+          <span className="tema-info">
+            <span className="tema-nome">
+              Cores personalizadas
+              {atual.id === "custom" && <span className="tema-selo">em uso</span>}
+            </span>
+            <span className="tema-insp">Escolha a cor de destaque e a de fundo</span>
+          </span>
+        </button>
+      </div>
+
+      {escolhido.id === "custom" && (
+        <div className="panel tema-cores">
+          <label>
+            <span className="form-label">Destaque (botões e links)</span>
+            <input type="color" className="color-input" value={cores.primaria} onChange={(e) => mudarCor("primaria", e.target.value)} />
+          </label>
+          <label>
+            <span className="form-label">Fundo</span>
+            <input type="color" className="color-input" value={cores.fundo} onChange={(e) => mudarCor("fundo", e.target.value)} />
+          </label>
+          <p className="search-hint">Fundos escuros ativam texto claro automaticamente.</p>
         </div>
-        <div className="edit-actions">
-          <button className="btn btn-secondary" onClick={() => setCustomOpen(false)}>
-            Cancelar
-          </button>
-          <button className="btn btn-primary" style={{ width: "auto" }} onClick={saveCustom}>
-            Salvar Cores
-          </button>
+      )}
+
+      <p className="search-hint tema-aviso">
+        Temas inspirados em histórias que a galera curte, com arte original feita para o Vokki.
+      </p>
+
+      {(alterado || msg) && (
+        <div className="tema-barra" role="status">
+          <span>{msg ?? <>Pré-visualizando: <strong>{nomeEscolhido}</strong></>}</span>
+          {alterado && (
+            <span className="btn-row">
+              <button type="button" className="btn btn-secondary btn-inline btn-small" onClick={desfazer} disabled={pendente}>Desfazer</button>
+              <button type="button" className="btn btn-primary btn-inline btn-small" onClick={salvar} disabled={pendente}>
+                {pendente ? "Salvando…" : "Salvar tema"}
+              </button>
+            </span>
+          )}
         </div>
-      </Modal>
+      )}
     </div>
   );
 }

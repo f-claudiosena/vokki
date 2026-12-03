@@ -8,7 +8,8 @@ import { BellIcon } from "@/components/Icons";
 import { Avatar } from "@/components/Avatar";
 import { BottomNav, Sidebar, TopTabs } from "@/components/AppNav";
 import { LastSeen } from "@/components/LastSeen";
-import { ThemeApplier } from "@/components/ThemeManager";
+import { resolverTema } from "@/lib/temas";
+import { MigrarTemaAntigo } from "@/components/MigrarTemaAntigo";
 
 // Envolve todas as páginas logadas. Roda no servidor: garante o perfil uma vez
 // e conta as novidades do sino (pedidos, recados e comentários).
@@ -21,9 +22,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const pendentes = await contarNovidades(supabase, user.id);
 
+  const salvo = user.user_metadata?.vokki_tema;
+  const tema = resolverTema(salvo);
+
   return (
-    <div className="app-root">
-      <ThemeApplier />
+    <div
+      className="app-root"
+      data-tema={tema.id}
+      data-escuro={tema.escuro ? "" : undefined}
+      style={tema.estilo as React.CSSProperties | undefined}
+    >
+      <div className="tema-fx" aria-hidden="true" />
+      {!salvo && <MigrarTemaAntigo />}
       <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
       <header className="app-header">
         <Link href="/inicio" className="app-brand" aria-label="Vokki — início">Vokki</Link>
