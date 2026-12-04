@@ -26,7 +26,12 @@ export function DashComposer({ currentUserName, currentUserAvatar }: { currentUs
 
   async function escolher(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
-    if (!f) return;
+    if (f) await usarArquivo(f);
+  }
+
+  /** Anexa a imagem ao post (vinda do botão, do Ctrl+V ou de arrastar e soltar). */
+  async function usarArquivo(f: File) {
+    if (!f.type.startsWith("image/")) return setErro("Só dá para anexar imagens.");
     try {
       const pronta = await reduzirImagem(f);
       if (pronta.size > 5 * 1024 * 1024) throw new Error("A imagem passa de 5 MB.");
@@ -56,7 +61,7 @@ export function DashComposer({ currentUserName, currentUserAvatar }: { currentUs
 
   function publicar() {
     const html = editor.current?.innerHTML ?? "";
-    const vazio = !editor.current?.textContent?.trim() && !/<img/i.test(html);
+    const vazio = !editor.current?.textContent?.trim();
     const comMusica = musicaAberta && !!musica.titulo.trim();
     if (musicaAberta && !comMusica && (musica.artista || musica.trecho || musica.link)) return setErro("Informe o nome da música.");
     if (vazio && !imagem && !comMusica) return setErro("Escreva algo, adicione uma imagem ou uma música.");
@@ -94,9 +99,34 @@ export function DashComposer({ currentUserName, currentUserAvatar }: { currentUs
           role="textbox"
           aria-multiline="true"
           aria-label="Escrever publicação"
-          data-placeholder="O que você está pensando?"
+          data-placeholder="O que você está pensando? (dá para colar uma imagem com Ctrl+V)"
           onKeyDown={(e) => {
             if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) publicar();
+          }}
+          onPaste={(e) => {
+            // Imagem colada (Ctrl+V) vira a foto do post, em vez de ir para o meio do texto
+            // (onde seria removida ao publicar).
+            const arquivo = Array.from(e.clipboardData.files).find((f) => f.type.startsWith("image/"));
+            if (arquivo) {
+              e.preventDefault();
+              void usarArquivo(arquivo);
+              return;
+            }
+            // Texto copiado de páginas com imagens: cola só o texto.
+            if (/<img/i.test(e.clipboardData.getData("text/html"))) {
+              e.preventDefault();
+              document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
+            }
+          }}
+          onDragOver={(e) => {
+            if (Array.from(e.dataTransfer.items).some((i) => i.kind === "file")) e.preventDefault();
+          }}
+          onDrop={(e) => {
+            const arquivo = Array.from(e.dataTransfer.files).find((f) => f.type.startsWith("image/"));
+            if (arquivo) {
+              e.preventDefault();
+              void usarArquivo(arquivo);
+            }
           }}
         />
       </div>

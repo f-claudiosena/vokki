@@ -44,40 +44,92 @@ function Conteudo({ html, image_url, musica }: { html: string; image_url: string
   return (
     <>
       {html && <div className="message-body post-body" dangerouslySetInnerHTML={{ __html: html }} />}
-      {src && <img src={src} className="post-image" alt="" loading="lazy" />}
-      {musica && <CartaoMusica musica={musica} />}
+      {src && musica ? (
+        <FotoComMusica src={src} musica={musica} />
+      ) : (
+        <>
+          {src && <img src={src} className="post-image" alt="" loading="lazy" />}
+          {musica && <CartaoMusica musica={musica} />}
+        </>
+      )}
     </>
   );
 }
 
-/** Música do post. O player oficial só carrega quando a pessoa toca em "Ouvir". */
+/** Player oficial (Spotify, YouTube ou Deezer). Só é criado quando a pessoa toca em ouvir. */
+function Player({ musica }: { musica: Musica }) {
+  const endereco = musica.fonte && musica.faixa ? enderecoPlayer(musica.fonte, musica.faixa) : null;
+  if (!endereco || !musica.fonte) return null;
+  return (
+    <iframe
+      className={`musica-player musica-player-${musica.fonte}`}
+      src={musica.fonte === "youtube" ? `${endereco}?autoplay=1` : endereco}
+      title={`${musica.titulo} no ${NOME_FONTE[musica.fonte]}`}
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+      referrerPolicy="strict-origin-when-cross-origin"
+      loading="lazy"
+    />
+  );
+}
+
+function BotaoOuvir({ musica, tocando, onClick }: { musica: Musica; tocando: boolean; onClick: () => void }) {
+  if (!musica.fonte || !musica.faixa) return null;
+  const fonte = NOME_FONTE[musica.fonte];
+  return (
+    <button type="button" className="musica-play" onClick={onClick} aria-pressed={tocando}
+      aria-label={tocando ? `Fechar o player do ${fonte}` : `Ouvir no ${fonte}`} title={tocando ? "Fechar player" : `Ouvir no ${fonte}`}>
+      <span aria-hidden="true">{tocando ? "✕" : "▶"}</span>
+    </button>
+  );
+}
+
+const Disco = ({ girando }: { girando: boolean }) => (
+  <span className={`musica-disco ${girando ? "girando" : ""}`} aria-hidden="true"><span /></span>
+);
+
+const rotuloFonte = (m: Musica) => (m.fonte ? ` · ${NOME_FONTE[m.fonte]}` : "");
+
+/** Música sem foto: cartão com disco, "ouvindo agora" e o trecho da letra. */
 function CartaoMusica({ musica }: { musica: Musica }) {
-  const [tocar, setTocar] = useState(false);
-  const player = musica.fonte && musica.faixa ? enderecoPlayer(musica.fonte, musica.faixa) : null;
+  const [tocando, setTocando] = useState(false);
   return (
     <figure className="musica-cartao">
-      <figcaption className="musica-cabecalho">
-        <span className="musica-icone" aria-hidden="true">🎵</span>
-        <span>
+      <div className="musica-faixa">
+        <Disco girando={tocando} />
+        <figcaption className="musica-info">
+          <span className="musica-rotulo">♪ ouvindo agora{rotuloFonte(musica)}</span>
           <strong className="musica-titulo">{musica.titulo}</strong>
           {musica.artista && <span className="musica-artista">{musica.artista}</span>}
-        </span>
-      </figcaption>
+        </figcaption>
+        <BotaoOuvir musica={musica} tocando={tocando} onClick={() => setTocando((v) => !v)} />
+      </div>
       {musica.trecho && <blockquote className="musica-trecho">{musica.trecho}</blockquote>}
-      {player && musica.fonte && (tocar ? (
-        <iframe
-          className={`musica-player musica-player-${musica.fonte}`}
-          src={musica.fonte === "youtube" ? `${player}?autoplay=1` : player}
-          title={`${musica.titulo} no ${NOME_FONTE[musica.fonte]}`}
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          referrerPolicy="strict-origin-when-cross-origin"
-          loading="lazy"
-        />
-      ) : (
-        <button type="button" className="btn btn-secondary btn-inline btn-small musica-ouvir" onClick={() => setTocar(true)}>
-          ▶ Ouvir no {NOME_FONTE[musica.fonte]}
-        </button>
-      ))}
+      {tocando && <Player musica={musica} />}
+    </figure>
+  );
+}
+
+/** Música com foto: a faixa e o trecho ficam por cima da imagem, como um story. */
+function FotoComMusica({ src, musica }: { src: string; musica: Musica }) {
+  const [tocando, setTocando] = useState(false);
+  return (
+    <figure className="musica-foto">
+      <div className="musica-foto-quadro">
+        <img src={src} alt="" loading="lazy" />
+        <div className="musica-foto-sobre">
+          {musica.trecho && <blockquote className="musica-trecho">{musica.trecho}</blockquote>}
+          <div className="musica-faixa">
+            <Disco girando={tocando} />
+            <figcaption className="musica-info">
+              <span className="musica-rotulo">♪ ouvindo agora{rotuloFonte(musica)}</span>
+              <strong className="musica-titulo">{musica.titulo}</strong>
+              {musica.artista && <span className="musica-artista">{musica.artista}</span>}
+            </figcaption>
+            <BotaoOuvir musica={musica} tocando={tocando} onClick={() => setTocando((v) => !v)} />
+          </div>
+        </div>
+      </div>
+      {tocando && <Player musica={musica} />}
     </figure>
   );
 }
