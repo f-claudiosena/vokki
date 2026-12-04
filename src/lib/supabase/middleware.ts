@@ -34,13 +34,16 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Páginas abertas a quem não entrou: login, retorno do OAuth, termos e privacidade.
+  // Páginas abertas a quem não entrou: login, retorno do OAuth, termos, privacidade,
+  // a página de download do app e a página sem internet.
   const caminho = request.nextUrl.pathname;
   const isAuthRoute =
     caminho.startsWith("/login") ||
     caminho.startsWith("/auth") ||
     caminho === "/termos" ||
-    caminho === "/privacidade";
+    caminho === "/privacidade" ||
+    caminho === "/app" ||
+    caminho === "/offline";
 
   if (!user && !isAuthRoute) {
     const url = request.nextUrl.clone();

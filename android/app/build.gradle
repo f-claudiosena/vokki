@@ -1,0 +1,50 @@
+// App Android do Vokki: uma Trusted Web Activity que abre https://vokki.vercel.app
+// em tela cheia no Chrome do celular (o login com Google funciona normalmente).
+// Gerado pelo GitHub Actions (.github/workflows/apk.yml). Veja docs/APP.md.
+plugins {
+    id "com.android.application"
+}
+
+def versao = (System.getenv("VOKKI_VERSAO_CODIGO") ?: "1").toInteger()
+
+android {
+    namespace "app.vercel.vokki"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "app.vercel.vokki"
+        minSdk 21
+        targetSdk 34
+        versionCode versao
+        versionName System.getenv("VOKKI_VERSAO_NOME") ?: "1.0.0"
+    }
+
+    signingConfigs {
+        release {
+            def chave = System.getenv("VOKKI_CHAVE_ARQUIVO")
+            if (chave) {
+                storeFile file(chave)
+                storeType "pkcs12"
+                storePassword System.getenv("VOKKI_CHAVE_SENHA")
+                keyAlias "vokki"
+                keyPassword System.getenv("VOKKI_CHAVE_SENHA")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+}

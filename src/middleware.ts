@@ -8,10 +8,11 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Roda em todas as rotas, exceto arquivos estáticos e imagens,
+     * Roda em todas as rotas, exceto arquivos estáticos, imagens, o manifest do app,
+     * o service worker e o .well-known (verificação do app Android),
      * pra não gastar tempo renovando sessão em pedidos que nem
      * precisam de autenticação.
      */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|\\.well-known/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2)$).*)",
   ],
 };

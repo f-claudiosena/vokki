@@ -1,0 +1,85 @@
+name: APK
+
+# Monta o app Android (android/), assina com a chave guardada nos segredos do
+# repositório e publica em Releases. O link de download do site sempre aponta
+# para a versão mais nova:
+#   https://github.com/f-claudiosena/vokki/releases/latest/download/vokki.apk
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, nextjs]  # no nextjs só monta e testa; publica só a partir do main
+    paths: ["android/**", "public/.well-known/assetlinks.json", ".github/workflows/apk.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      VOKKI_VERSAO_CODIGO: ${{ github.run_number }}
+      VOKKI_VERSAO_NOME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Chave de assinatura
+        env:
+          CHAVE_B64: ${{ secrets.VOKKI_CHAVE_B64 }}
+          CHAVE_SENHA: ${{ secrets.VOKKI_CHAVE_SENHA }}
+        run: |
+          if [ -z "$CHAVE_B64" ] || [ -z "$CHAVE_SENHA" ]; then
+            echo "::error::Faltam os segredos VOKKI_CHAVE_B64 e VOKKI_CHAVE_SENHA (veja docs/APP.md)."
+            exit 1
+          fi
+          echo "$CHAVE_B64" | base64 -d > "$RUNNER_TEMP/vokki.p12"
+          echo "VOKKI_CHAVE_ARQUIVO=$RUNNER_TEMP/vokki.p12" >> "$GITHUB_ENV"
+          echo "VOKKI_CHAVE_SENHA=$CHAVE_SENHA" >> "$GITHUB_ENV"
+
+      - name: Montar o APK
+        run: gradle -p android assembleRelease --no-daemon
+
+      - name: Conferir a assinatura com o assetlinks.json
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$signer" verify --print-certs "$apk" | tee assinatura.txt
+          do_apk=$(grep -m1 "certificate SHA-256 digest" assinatura.txt | awk '{print $NF}')
+          do_site=$(jq -r '.[0].target.sha256_cert_fingerprints[0]' public/.well-known/assetlinks.json | tr -d ':' | tr 'A-F' 'a-f')
+          if [ "$do_apk" != "$do_site" ]; then
+            echo "::error::A assinatura do APK ($do_apk) não bate com o assetlinks.json ($do_site)."
+            exit 1
+          fi
+          cp "$apk" vokki.apk
+          rm -f "$RUNNER_TEMP/vokki.p12"
+
+      - name: Guardar o APK de teste (branch nextjs)
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vokki-teste
+          path: vokki.apk
+          retention-days: 7
+
+      - name: Publicar em Releases
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="app-v$VOKKI_VERSAO_NOME"
+          gh release create "$tag" vokki.apk \
+            --title "Vokki para Android $VOKKI_VERSAO_NOME" \
+            --notes "Baixe o vokki.apk abaixo e siga as instruções em https://vokki.vercel.app/app" \
+            --latest

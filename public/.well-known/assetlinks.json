@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.vokki",
+      "sha256_cert_fingerprints": ["6D:3F:03:5B:75:4F:BF:32:30:A3:C0:04:BA:AC:0E:CF:2B:45:F3:E7:BE:AB:BC:32:36:9B:99:B3:D8:41:38:C2"]
+    }
+  }
+]

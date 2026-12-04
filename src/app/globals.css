@@ -2848,3 +2848,12 @@ button.enquete-opcao:hover { border-color: var(--com-cor, var(--chamomile)); }
   background: transparent; color: inherit; font-size: 1.2rem; line-height: 1; cursor: pointer;
 }
 .aviso-fechar:hover, .aviso-fechar:focus-visible { background: color-mix(in srgb, #b4532a 18%, transparent); }
+
+/* Página de download do app (/app) */
+.app-card { max-width: 30rem; }
+.app-icone { display: block; margin: 0 auto .75rem; border-radius: 22%; box-shadow: 0 4px 14px rgb(0 0 0 / .18); }
+.app-baixar { display: block; width: 100%; text-align: center; text-decoration: none; margin-top: .5rem; }
+.app-centro { text-align: center; margin-top: .5rem; }
+.app-subtitulo { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; margin: 1.5rem 0 .5rem; }
+.app-passos { padding-left: 1.25rem; font-size: .9rem; line-height: 1.55; display: grid; gap: .45rem; }
+.link-app { display: block; text-align: center; margin-top: 1rem; font-size: .85rem; }

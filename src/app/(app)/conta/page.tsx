@@ -39,6 +39,13 @@ export default async function ContaPage() {
       )}
 
       <section className="panel conta-secao">
+        <h2 className="section-label">App para Android</h2>
+        <p>
+          Use o Vokki como app no celular, em tela cheia. <Link href="/app">Baixar o app e ver como instalar</Link>.
+        </p>
+      </section>
+
+      <section className="panel conta-secao">
         <h2 className="section-label">Regras e privacidade</h2>
         <p>
           Você aceitou os <Link href="/termos">Termos de uso</Link> e a{" "}

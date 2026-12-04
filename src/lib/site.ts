@@ -32,3 +32,6 @@ export function idade(nascimento: string, hoje = new Date()): number | null {
   if (mesHoje < mes || (mesHoje === mes && hoje.getUTCDate() < d)) anos--;
   return anos;
 }
+
+/** APK do app Android: sempre a versão mais nova publicada pelo GitHub Actions (.github/workflows/apk.yml). */
+export const APK_URL = "https://github.com/f-claudiosena/vokki/releases/latest/download/vokki.apk";
