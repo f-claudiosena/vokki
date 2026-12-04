@@ -5,6 +5,7 @@ import { friendIds } from "@/lib/friends";
 import { meusBloqueios } from "@/lib/bloqueios";
 import { DashComposer } from "@/components/DashComposer";
 import { PostCard, type Autor, type FeedPost } from "@/components/PostCard";
+import { AvisoExplicito } from "@/components/AvisoExplicito";
 
 export const metadata = { title: "Início · Vokki" };
 
@@ -77,6 +78,7 @@ export default async function InicioPage({ searchParams }: { searchParams: Promi
 
   return (
     <div>
+      {!cursor && <AvisoExplicito variante="inicio" />}
       {!cursor && <DashComposer currentUserName={perfil?.name ?? "Você"} currentUserAvatar={perfil?.avatar_url ?? null} />}
 
       {error && <p className="auth-error" role="alert">Não foi possível carregar o feed. Atualize a página.</p>}

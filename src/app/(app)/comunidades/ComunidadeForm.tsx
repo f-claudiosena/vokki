@@ -134,6 +134,11 @@ export function ComunidadeForm({
             <input type="checkbox" name="is_adult" defaultChecked={v.is_adult} /> Conteúdo +18
           </label>
         </div>
+        <p className="search-hint">
+          +18 permite violência, terror e romance, mas <strong>não sexo explícito</strong> em texto ou imagem: use o
+          “corte de cena”. Conteúdo explícito é apagado sem aviso, e donos e moderadores também respondem por ele.{" "}
+          <a href="/termos#conteudo-explicito" target="_blank" rel="noopener">Ver regras</a>
+        </p>
       </fieldset>
 
       <fieldset>

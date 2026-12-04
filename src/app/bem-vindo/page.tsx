@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { aceiteValido, IDADE_MINIMA } from "@/lib/site";
 import { situacaoIdade } from "@/lib/idade";
 import { AceiteForm } from "./AceiteForm";
+import { AvisoExplicito } from "@/components/AvisoExplicito";
 import { sairDaConta } from "./actions";
 
 export const metadata = { title: "Boas-vindas · Vokki" };
@@ -48,6 +49,7 @@ export default async function BemVindoPage() {
                 </p>
               )}
             </div>
+            <AvisoExplicito variante="entrada" />
             <AceiteForm pedirIdade={pedirIdade} pedirTermos={!termosOk} />
           </>
         )}

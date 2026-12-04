@@ -1,8 +1,8 @@
 // Dados do site usados nos Termos, na Política de Privacidade e no aceite.
 
 /** Mude a versão quando os Termos mudarem: todo mundo aceita de novo no próximo acesso. */
-export const TERMOS_VERSAO = "2026-12-05";
-export const TERMOS_DATA = "5 de dezembro de 2026";
+export const TERMOS_VERSAO = "2026-12-04-conteudo";
+export const TERMOS_DATA = "4 de dezembro de 2026";
 
 /**
  * E-mail para pedidos de privacidade (LGPD) e denúncias urgentes.

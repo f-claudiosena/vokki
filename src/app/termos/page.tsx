@@ -53,18 +53,59 @@ export default function TermosPage() {
         <li>Publicar conteúdo que viole direitos autorais de terceiros.</li>
       </ul>
 
-      <h2>5. Temas maduros no RP</h2>
+      <h2 id="conteudo-explicito">5. Conteúdo explícito e temas maduros no RP</h2>
       <p>
-        Histórias com violência ficcional, terror, drama e romance são bem-vindas em comunidades e
-        rodas marcadas como +18, <strong>sem conteúdo sexual explícito</strong>. Cenas íntimas
-        devem ficar subentendidas (o famoso “corte de cena”).
+        <strong>O Vokki não permite conteúdo sexual explícito</strong>, em texto ou em imagem, em
+        nenhum lugar do site: perfis, posts, galeria, recados, rodas e comunidades,{" "}
+        <strong>inclusive as privadas e as marcadas como +18</strong>. Uma comunidade ser privada
+        não muda essa regra: o conteúdo continua hospedado no Vokki.
+      </p>
+
+      <h3>O que é permitido em comunidades e rodas +18</h3>
+      <ul>
+        <li>Violência ficcional, lutas, terror, suspense e temas sombrios.</li>
+        <li>Drama, romance, ciúme, flerte, beijos e tensão entre personagens.</li>
+        <li>Cenas sugestivas, desde que o ato sexual fique <strong>subentendido</strong>.</li>
+        <li>Palavrões e linguagem forte dentro da história.</li>
+      </ul>
+
+      <h3>O que não é permitido, em nenhuma comunidade</h3>
+      <ul>
+        <li>Descrever atos sexuais de forma explícita (RP erótico, “hot”, “+18 explícito”).</li>
+        <li>Imagens, desenhos, montagens ou links com nudez de conotação sexual ou pornografia.</li>
+        <li>Qualquer conteúdo sexual, sugestivo ou romântico com personagens menores de idade ou com aparência infantil, mesmo que a história diga que são adultos.</li>
+        <li>Usar a comunidade para combinar conteúdo explícito em outro lugar com menores de idade.</li>
+      </ul>
+
+      <h3>Como fazer o “corte de cena”</h3>
+      <p>
+        Quando a história chegar a uma cena íntima, os jogadores param antes do conteúdo explícito,
+        marcam a passagem de tempo e continuam depois. Por exemplo:
+      </p>
+      <blockquote>
+        “…ela fechou a porta atrás deles. <strong>[corte de cena]</strong> Na manhã seguinte, a
+        chuva ainda batia na janela quando o telefone tocou.”
+      </blockquote>
+      <p>
+        O que aconteceu fica para a imaginação. A história segue, e todos continuam dentro das regras.
+      </p>
+
+      <h3>O que acontece se a regra for quebrada</h3>
+      <ul>
+        <li><strong>Conteúdo sexual explícito é apagado sem aviso prévio.</strong></li>
+        <li>A conta de quem publicou pode ser suspensa ou banida, conforme a gravidade e a repetição.</li>
+        <li>Comunidades que toleram ou incentivam esse conteúdo podem ser apagadas, e os donos e moderadores também respondem por isso.</li>
+        <li>Conteúdo envolvendo menores leva à exclusão imediata da conta e à comunicação às autoridades.</li>
+      </ul>
+      <p>
+        Viu algo assim? Use o botão <strong>Denunciar</strong>. A denúncia é anônima para quem foi denunciado.
       </p>
 
       <h2>6. Moderação</h2>
       <ul>
         <li>Use o botão <strong>Denunciar</strong> em qualquer publicação, mensagem, imagem ou perfil. Você também pode <strong>bloquear</strong> pessoas.</li>
-        <li>Podemos remover conteúdo, suspender ou excluir contas que violem estes termos, inclusive sem aviso prévio em casos graves.</li>
-        <li>Donos e moderadores de comunidades também podem remover conteúdo e membros dentro das suas comunidades.</li>
+        <li>Podemos remover conteúdo, suspender ou excluir contas que violem estes termos. Conteúdo sexual explícito e outros casos graves são removidos <strong>sem aviso prévio</strong>.</li>
+        <li>Donos e moderadores de comunidades também podem remover conteúdo e membros dentro das suas comunidades, e devem fazer isso quando virem conteúdo proibido.</li>
       </ul>
 
       <h2>7. Seu conteúdo</h2>

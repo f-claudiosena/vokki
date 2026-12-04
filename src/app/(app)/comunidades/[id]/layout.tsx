@@ -8,6 +8,7 @@ import { BotaoAcao } from "@/components/BotaoAcao";
 import { entrarComunidade, sairComunidade } from "../actions";
 import { AbasComunidade } from "./AbasComunidade";
 import { Denunciar } from "@/components/Denunciar";
+import { AvisoExplicito } from "@/components/AvisoExplicito";
 
 export default async function ComunidadeLayout({
   children,
@@ -79,7 +80,10 @@ export default async function ComunidadeLayout({
       </header>
 
       <AbasComunidade id={id} dono={papel === "owner"} mod={ehMod(papel)} />
-      <div className="com-body">{children}</div>
+      <div className="com-body">
+        {com.is_adult ? <AvisoExplicito variante="comunidade18" /> : null}
+        {children}
+      </div>
       <p className="com-voltar"><Link href="/comunidades">← Todas as comunidades</Link></p>
     </div>
   );

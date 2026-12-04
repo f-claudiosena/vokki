@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { login, register, signInWithGoogle, type AuthState } from "./actions";
 import { Captcha } from "@/components/Captcha";
+import { AvisoExplicito } from "@/components/AvisoExplicito";
 
 const initialState: AuthState = { error: null };
 
@@ -29,6 +30,8 @@ export default function LoginPage() {
           <div className="brand-mark">Vokki</div>
           <div className="brand-tagline">ideias · simples · sua</div>
         </div>
+
+        <AvisoExplicito variante="entrada" />
 
         <div className="auth-tabs">
           <button
