@@ -21,9 +21,9 @@ export const MOTIVOS: { id: string; rotulo: string }[] = [
 export const ROTULO_MOTIVO = Object.fromEntries(MOTIVOS.map((m) => [m.id, m.rotulo]));
 
 export const ROTULO_TIPO: Record<TipoDenuncia, string> = {
-  post: "Post", comentario: "Comentário", recado: "Recado", mensagem: "Mensagem de roda",
+  post: "Post", comentario: "Comentário", recado: "Recado", mensagem: "Mensagem de rabisco",
   imagem: "Imagem da galeria", comentario_imagem: "Comentário em imagem", topico: "Tópico de comunidade",
-  resposta: "Resposta em comunidade", perfil: "Perfil", roda: "Roda", comunidade: "Comunidade",
+  resposta: "Resposta em comunidade", perfil: "Perfil", roda: "Rabisco", comunidade: "Comunidade",
 };
 
 /** Tipos que a administração consegue remover direto (perfil e comunidade: suspender o dono). */

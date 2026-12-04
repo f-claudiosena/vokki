@@ -16,7 +16,7 @@ type Denuncia = {
 
 const LINK: Partial<Record<TipoDenuncia, (id: string) => string>> = {
   perfil: (id) => `/perfil/${id}`,
-  roda: (id) => `/rodas/${id}`,
+  roda: (id) => `/rabiscos/${id}`,
   comunidade: (id) => `/comunidades/${id}`,
 };
 

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition, type ChangeEvent } from "re
 import { useRouter } from "next/navigation";
 import { publicarPost } from "@/app/(app)/inicio/actions";
 import { reduzirImagem } from "@/lib/image-processing";
+import { LIMITES } from "@/lib/musica";
 import { Avatar } from "./Avatar";
 import { ImageIcon, ChevronDownIcon } from "./Icons";
 
@@ -16,6 +17,9 @@ export function DashComposer({ currentUserName, currentUserAvatar }: { currentUs
   const [imagem, setImagem] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [musicaAberta, setMusicaAberta] = useState(false);
+  const [musica, setMusica] = useState({ titulo: "", artista: "", trecho: "", link: "" });
+  const [visibilidade, setVisibilidade] = useState<"amigos" | "publico">("amigos");
   const [pendente, start] = useTransition();
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
@@ -53,15 +57,26 @@ export function DashComposer({ currentUserName, currentUserAvatar }: { currentUs
   function publicar() {
     const html = editor.current?.innerHTML ?? "";
     const vazio = !editor.current?.textContent?.trim() && !/<img/i.test(html);
-    if (vazio && !imagem) return setErro("Escreva algo ou adicione uma imagem.");
+    const comMusica = musicaAberta && !!musica.titulo.trim();
+    if (musicaAberta && !comMusica && (musica.artista || musica.trecho || musica.link)) return setErro("Informe o nome da música.");
+    if (vazio && !imagem && !comMusica) return setErro("Escreva algo, adicione uma imagem ou uma música.");
     const fd = new FormData();
     fd.set("content", html);
+    fd.set("visibilidade", visibilidade);
     if (imagem) fd.set("image", imagem);
+    if (comMusica) {
+      fd.set("musica_titulo", musica.titulo);
+      fd.set("musica_artista", musica.artista);
+      fd.set("musica_trecho", musica.trecho);
+      fd.set("musica_link", musica.link);
+    }
     start(async () => {
       const r = await publicarPost(fd);
       if (r.error) return setErro(r.error);
       if (editor.current) editor.current.innerHTML = "";
       tirarImagem();
+      setMusica({ titulo: "", artista: "", trecho: "", link: "" });
+      setMusicaAberta(false);
       setErro(null);
       router.refresh();
     });
@@ -108,6 +123,24 @@ export function DashComposer({ currentUserName, currentUserAvatar }: { currentUs
         </div>
       )}
 
+      {musicaAberta && (
+        <fieldset className="musica-campos">
+          <legend>🎵 Música que você está ouvindo</legend>
+          <div className="form-row">
+            <input className="form-input" placeholder="Nome da música *" aria-label="Nome da música" maxLength={LIMITES.titulo}
+              value={musica.titulo} onChange={(e) => setMusica({ ...musica, titulo: e.target.value })} />
+            <input className="form-input" placeholder="Artista" aria-label="Artista" maxLength={LIMITES.artista}
+              value={musica.artista} onChange={(e) => setMusica({ ...musica, artista: e.target.value })} />
+          </div>
+          <textarea className="form-input" rows={3} placeholder="Um trecho da letra (opcional)" aria-label="Trecho da letra"
+            maxLength={LIMITES.trecho} value={musica.trecho} onChange={(e) => setMusica({ ...musica, trecho: e.target.value })} />
+          <span className="search-hint">{musica.trecho.length}/{LIMITES.trecho} · só alguns versos, não a letra inteira</span>
+          <input className="form-input" type="url" inputMode="url" placeholder="Link do Spotify, YouTube ou Deezer (opcional)"
+            aria-label="Link da música" value={musica.link} onChange={(e) => setMusica({ ...musica, link: e.target.value })} />
+          <span className="search-hint">Com o link, o post mostra o player oficial para quem quiser ouvir.</span>
+        </fieldset>
+      )}
+
       {erro && <p className="auth-error" role="alert">{erro}</p>}
 
       <div className="dash-composer-actions">
@@ -116,14 +149,26 @@ export function DashComposer({ currentUserName, currentUserAvatar }: { currentUs
             onClick={() => arquivoRef.current?.click()}>
             <ImageIcon size={18} />
           </button>
+          <button type="button" className={`dash-icon-btn ${musicaAberta ? "ativo" : ""}`} title="Adicionar música"
+            aria-label="Adicionar música" aria-pressed={musicaAberta} onClick={() => setMusicaAberta((v) => !v)}>
+            <span aria-hidden="true">🎵</span>
+          </button>
           <button type="button" className="dash-toggle-advanced" aria-pressed={formatar} onClick={() => setFormatar((v) => !v)}>
             <ChevronDownIcon size={14} />
             {formatar ? "Ocultar formatação" : "Formatação"}
           </button>
         </div>
-        <button type="button" className="btn btn-primary btn-inline" onClick={publicar} disabled={pendente}>
-          {pendente ? "Publicando…" : "Publicar"}
-        </button>
+        <div className="dash-action-group">
+          <select className="visibilidade-select" aria-label="Quem pode ver" value={visibilidade}
+            onChange={(e) => setVisibilidade(e.target.value === "publico" ? "publico" : "amigos")}
+            title={visibilidade === "publico" ? "Qualquer pessoa logada pode ver, e o post pode aparecer no Em alta" : "Só seus amigos veem"}>
+            <option value="amigos">👥 Amigos</option>
+            <option value="publico">🌐 Público</option>
+          </select>
+          <button type="button" className="btn btn-primary btn-inline" onClick={publicar} disabled={pendente}>
+            {pendente ? "Publicando…" : "Publicar"}
+          </button>
+        </div>
       </div>
 
       <input ref={arquivoRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={escolher} />

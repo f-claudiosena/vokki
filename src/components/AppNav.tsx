@@ -23,7 +23,7 @@ const ITENS = [
 const NA_BARRA = new Set(["/inicio", "/perfil", "/amigos", "/recados", "/galeria"]);
 
 const ABAS = [
-  { href: "/rodas", rotulo: NOMES.rodas.titulo },
+  { href: "/rabiscos", rotulo: NOMES.rodas.titulo },
   { href: "/comunidades", rotulo: NOMES.comunidades.titulo },
   { href: "/facetas", rotulo: NOMES.facetas.titulo },
 ];

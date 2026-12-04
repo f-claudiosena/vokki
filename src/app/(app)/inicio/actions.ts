@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isEmptyHTML, sanitizeHTML } from "@/lib/sanitize";
+import { LIMITES, lerLink, type Musica } from "@/lib/musica";
 
 type Resultado = { error: string | null };
 const TIPOS_IMG: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
@@ -26,7 +27,12 @@ export async function publicarPost(formData: FormData): Promise<Resultado> {
   const content = sanitizeHTML(String(formData.get("content") ?? "")).slice(0, 20_000);
   const imagem = formData.get("image");
   const temImagem = imagem instanceof File && imagem.size > 0;
-  if (isEmptyHTML(content) && !temImagem) return { error: "Escreva algo ou adicione uma imagem." };
+  const visibilidade = formData.get("visibilidade") === "publico" ? "publico" : "amigos";
+
+  const lida = lerMusica(formData);
+  if ("error" in lida) return lida;
+  const musica = lida.musica;
+  if (isEmptyHTML(content) && !temImagem && !musica) return { error: "Escreva algo, adicione uma imagem ou uma música." };
 
   let image_url: string | null = null;
   if (temImagem) {
@@ -39,16 +45,51 @@ export async function publicarPost(formData: FormData): Promise<Resultado> {
     image_url = supabase.storage.from("gallery").getPublicUrl(path).data.publicUrl;
   }
 
-  const { error } = await supabase
-    .from("posts")
-    .insert([{ user_id: me, content: isEmptyHTML(content) ? "" : content, image_url }]);
+  const basico = { user_id: me, content: isEmptyHTML(content) ? "" : content, image_url };
+  let { error } = await supabase.from("posts").insert([{ ...basico, visibilidade, musica }]);
+  // Banco sem as colunas novas (sql/20261207_feed_musica.sql ainda não rodado).
+  let inativo = false;
+  if (error && colunaFaltando(error)) {
+    if (musica || visibilidade === "publico") inativo = true;
+    else ({ error } = await supabase.from("posts").insert([basico]));
+  }
   if (error) {
     const arq = arquivoDoStorage(image_url);
     if (arq) await supabase.storage.from("gallery").remove([arq]);
+    if (inativo) return { error: "Música e posts públicos ainda não foram ativados no banco." };
     return { error: "Não foi possível publicar." };
   }
   revalidatePath("/inicio");
   return { error: null };
+}
+
+const colunaFaltando = (e: { code?: string; message?: string }) =>
+  e.code === "PGRST204" || e.code === "42703" || /column .* does not exist|could not find the .* column/i.test(e.message ?? "");
+
+/** Lê os campos de música do formulário. Sem título, o post não tem música. */
+function lerMusica(fd: FormData): { musica: Musica | null } | { error: string } {
+  const campo = (n: string) => String(fd.get(n) ?? "").replace(/\r\n?/g, "\n").trim();
+  const titulo = campo("musica_titulo");
+  const artista = campo("musica_artista");
+  const trecho = campo("musica_trecho").replace(/\n{3,}/g, "\n\n");
+  const link = campo("musica_link");
+  if (!titulo) {
+    if (artista || trecho || link) return { error: "Informe o nome da música." };
+    return { musica: null };
+  }
+  if (titulo.length > LIMITES.titulo) return { error: `O nome da música pode ter até ${LIMITES.titulo} caracteres.` };
+  if (artista.length > LIMITES.artista) return { error: `O nome do artista pode ter até ${LIMITES.artista} caracteres.` };
+  if (trecho.length > LIMITES.trecho) return { error: `O trecho da letra pode ter até ${LIMITES.trecho} caracteres.` };
+  const musica: Musica = { titulo };
+  if (artista) musica.artista = artista;
+  if (trecho) musica.trecho = trecho;
+  if (link) {
+    const lido = lerLink(link);
+    if (!lido) return { error: "Link não reconhecido. Use o link de uma música do Spotify, YouTube ou Deezer." };
+    musica.fonte = lido.fonte;
+    musica.faixa = lido.faixa;
+  }
+  return { musica };
 }
 
 export async function excluirPost(postId: string): Promise<Resultado> {

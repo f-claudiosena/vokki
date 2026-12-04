@@ -85,7 +85,7 @@ export default async function ContaPage() {
       <section className="panel conta-secao perigo-zona">
         <h2 className="section-label">Excluir conta</h2>
         <p>
-          Apaga para sempre seu perfil, posts, recados, imagens, Facetas, rodas e mensagens.
+          Apaga para sempre seu perfil, posts, recados, imagens, Facetas, rabiscos e mensagens.
           Comunidades que você criou passam para um moderador ou membro; sem ninguém, são apagadas.
           Não dá para desfazer.
         </p>

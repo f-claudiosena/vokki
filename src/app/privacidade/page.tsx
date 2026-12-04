@@ -20,7 +20,7 @@ export default function PrivacidadePage() {
       <h2>2. O que guardamos</h2>
       <ul>
         <li><strong>Conta:</strong> e-mail, nome e foto. Se você entra com o Google, recebemos dele nome, e-mail e foto.</li>
-        <li><strong>O que você publica:</strong> perfil, posts, comentários, recados, imagens, comunidades, rodas, mensagens e Facetas.</li>
+        <li><strong>O que você publica:</strong> perfil, posts, comentários, recados, imagens, comunidades, rabiscos, mensagens e Facetas.</li>
         <li><strong>Uso:</strong> horário do último acesso (o “visto por último”) e suas preferências, como o tema.</li>
         <li><strong>Registros técnicos:</strong> nossos provedores registram dados como endereço IP e navegador para segurança e funcionamento.</li>
         <li><strong>Idade:</strong> pedimos sua data de nascimento só para conferir se você tem 18 anos ou mais. <strong>Não guardamos a data</strong>, apenas a confirmação e o dia em que você aceitou os termos.</li>
@@ -41,14 +41,18 @@ export default function PrivacidadePage() {
       <ul>
         <li><strong>Supabase</strong> (banco de dados, login e arquivos) e <strong>Vercel</strong> (hospedagem). Os servidores ficam fora do Brasil, o que é uma transferência internacional de dados (art. 33 da LGPD). Esses serviços seguem padrões de segurança reconhecidos.</li>
         <li><strong>Google</strong>, apenas se você escolher entrar com a conta Google.</li>
+        <li><strong>Spotify, YouTube e Deezer</strong>, só quando você toca em &quot;Ouvir&quot; numa música postada. Antes disso, nada é carregado deles. Ao tocar, o player oficial recebe dados técnicos (como endereço IP e navegador) e segue a política de privacidade do próprio serviço.</li>
         <li><strong>Cloudflare Turnstile</strong>, a verificação &quot;não sou robô&quot; do login e do cadastro. Ela analisa dados técnicos do navegador (como endereço IP) só para separar pessoas de robôs, sem publicidade.</li>
         <li><strong>Autoridades</strong>, quando a lei exigir, por exemplo por ordem judicial ou em casos de abuso contra menores.</li>
       </ul>
 
       <h2>5. Quem vê o quê</h2>
       <p>
-        Perfis e publicações são vistos por pessoas logadas, conforme o lugar onde você publica.
-        Rodas privadas são vistas só por quem participa. Comunidades seguem a privacidade escolhida
+        Perfis são vistos por pessoas logadas. No Início, você escolhe quem vê cada post:{" "}
+        <strong>👥 Amigos</strong> (o padrão) mostra só para seus amigos; <strong>🌐 Público</strong> mostra
+        para qualquer pessoa logada, e o post pode aparecer no <strong>Em alta</strong> quando recebe
+        curtidas, comentários ou republicações.
+        Rabiscos privados são vistos só por quem participa. Comunidades seguem a privacidade escolhida
         pelos donos. Para investigar uma denúncia, a administração pode ver o conteúdo denunciado.
       </p>
 

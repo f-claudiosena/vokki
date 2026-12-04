@@ -2857,3 +2857,49 @@ button.enquete-opcao:hover { border-color: var(--com-cor, var(--chamomile)); }
 .app-subtitulo { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; margin: 1.5rem 0 .5rem; }
 .app-passos { padding-left: 1.25rem; font-size: .9rem; line-height: 1.55; display: grid; gap: .45rem; }
 .link-app { display: block; text-align: center; margin-top: 1rem; font-size: .85rem; }
+
+/* Feed: etiqueta de por que o post aparece (Seguindo / Em alta) */
+.dash-post-header .post-author-link { margin-right: auto; min-width: 0; }
+.origem-tag {
+  flex-shrink: 0; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 0.15rem 0.5rem; border-radius: 999px; white-space: nowrap;
+}
+.origem-seguindo { background: var(--bg); color: var(--ink-soft); }
+.origem-em_alta { background: color-mix(in srgb, #d9622b 14%, transparent); color: #a3461b; }
+
+/* Compositor: música e quem pode ver */
+.dash-icon-btn.ativo { background: var(--bg); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.musica-campos {
+  display: grid; gap: .5rem; margin: .75rem 0 0; padding: .75rem; border: 1px solid var(--line-soft); border-radius: .6rem;
+}
+.musica-campos legend { padding: 0 .3rem; font-size: .8rem; color: var(--ink-soft); }
+.musica-campos .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.musica-campos textarea { resize: vertical; min-height: 4.2rem; font: inherit; }
+@media (max-width: 560px) { .musica-campos .form-row { grid-template-columns: 1fr; } }
+.visibilidade-select {
+  font: inherit; font-size: .8rem; color: var(--ink-soft); background: var(--bg); border: 1px solid var(--line);
+  border-radius: .4rem; padding: .3rem .4rem; cursor: pointer;
+}
+
+/* Post com música */
+.musica-cartao {
+  margin: .75rem 0 0; padding: .8rem .9rem; border-radius: .7rem; display: grid; gap: .55rem;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--chamomile) 16%, transparent), color-mix(in srgb, var(--ink) 4%, transparent));
+  border: 1px solid color-mix(in srgb, var(--chamomile) 35%, transparent);
+}
+.musica-cabecalho { display: flex; align-items: center; gap: .6rem; }
+.musica-icone {
+  display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: .5rem; flex-shrink: 0;
+  background: var(--ink); color: var(--bg); font-size: 1rem;
+}
+.musica-titulo { display: block; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.musica-artista { display: block; font-size: .8rem; color: var(--ink-soft); }
+.musica-trecho {
+  margin: 0; padding-left: .75rem; border-left: 3px solid var(--chamomile-deep); white-space: pre-line;
+  font-family: var(--font-serif); font-style: italic; font-size: 1.05rem; line-height: 1.45; overflow-wrap: anywhere;
+}
+.musica-ouvir { justify-self: start; }
+.musica-player { width: 100%; border: 0; border-radius: .6rem; background: var(--ink); }
+.musica-player-spotify { height: 152px; }
+.musica-player-deezer { height: 150px; }
+.musica-player-youtube { aspect-ratio: 16 / 9; height: auto; }

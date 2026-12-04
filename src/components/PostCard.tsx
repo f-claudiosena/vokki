@@ -7,23 +7,31 @@ import { Denunciar } from "@/components/Denunciar";
 import { comentar, excluirComentario, excluirPost, reagir, repostar } from "@/app/(app)/inicio/actions";
 import { safeImageUrl } from "@/lib/safe";
 import { formatDate } from "@/lib/format";
+import { NOME_FONTE, enderecoPlayer, type Musica } from "@/lib/musica";
 import { Avatar } from "./Avatar";
 import { ThumbsUpIcon, ThumbsDownIcon, FireIcon, MessageCircleIcon, RepostIcon } from "./Icons";
 
 export type Autor = { id?: string; name: string; avatar_url: string | null };
 export type FeedComment = { id: string; content: string; created_at: string; user_id: string; author: Autor | null };
+/** Por que o post aparece no feed: de quem você segue (amigos) ou porque está em alta. */
+export type Origem = "seguindo" | "em_alta" | "voce";
 export type FeedPost = {
   id: string;
   user_id: string;
   /** HTML já sanitizado no servidor. */
   html: string;
   image_url: string | null;
+  musica: Musica | null;
+  publico: boolean;
+  origem: Origem;
   created_at: string;
   author: Autor | null;
   reactions: { type: string; user_id: string }[];
   comments: FeedComment[];
-  parent: { id: string; user_id: string; html: string; image_url: string | null; created_at: string; author: Autor | null } | null;
+  parent: { id: string; user_id: string; html: string; image_url: string | null; musica: Musica | null; created_at: string; author: Autor | null } | null;
 };
+
+const ROTULO_ORIGEM: Record<Origem, string | null> = { seguindo: "Seguindo", em_alta: "🔥 Em alta", voce: null };
 
 const BOTOES = [
   { tipo: "like", rotulo: "Curtir", Icone: ThumbsUpIcon },
@@ -31,13 +39,46 @@ const BOTOES = [
   { tipo: "fire", rotulo: "Fogo", Icone: FireIcon },
 ] as const;
 
-function Conteudo({ html, image_url }: { html: string; image_url: string | null }) {
+function Conteudo({ html, image_url, musica }: { html: string; image_url: string | null; musica: Musica | null }) {
   const src = safeImageUrl(image_url);
   return (
     <>
       {html && <div className="message-body post-body" dangerouslySetInnerHTML={{ __html: html }} />}
       {src && <img src={src} className="post-image" alt="" loading="lazy" />}
+      {musica && <CartaoMusica musica={musica} />}
     </>
+  );
+}
+
+/** Música do post. O player oficial só carrega quando a pessoa toca em "Ouvir". */
+function CartaoMusica({ musica }: { musica: Musica }) {
+  const [tocar, setTocar] = useState(false);
+  const player = musica.fonte && musica.faixa ? enderecoPlayer(musica.fonte, musica.faixa) : null;
+  return (
+    <figure className="musica-cartao">
+      <figcaption className="musica-cabecalho">
+        <span className="musica-icone" aria-hidden="true">🎵</span>
+        <span>
+          <strong className="musica-titulo">{musica.titulo}</strong>
+          {musica.artista && <span className="musica-artista">{musica.artista}</span>}
+        </span>
+      </figcaption>
+      {musica.trecho && <blockquote className="musica-trecho">{musica.trecho}</blockquote>}
+      {player && musica.fonte && (tocar ? (
+        <iframe
+          className={`musica-player musica-player-${musica.fonte}`}
+          src={musica.fonte === "youtube" ? `${player}?autoplay=1` : player}
+          title={`${musica.titulo} no ${NOME_FONTE[musica.fonte]}`}
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
+          loading="lazy"
+        />
+      ) : (
+        <button type="button" className="btn btn-secondary btn-inline btn-small musica-ouvir" onClick={() => setTocar(true)}>
+          ▶ Ouvir no {NOME_FONTE[musica.fonte]}
+        </button>
+      ))}
+    </figure>
   );
 }
 
@@ -91,9 +132,13 @@ export function PostCard({ post, me }: { post: FeedPost; me: string }) {
             <span className="message-time">
               {repost ? "republicou · " : ""}
               <time dateTime={post.created_at}>{formatDate(post.created_at)}</time>
+              {post.user_id === me && post.publico && <span title="Post público"> · 🌐</span>}
             </span>
           </span>
         </Link>
+        {ROTULO_ORIGEM[post.origem] && (
+          <span className={`origem-tag origem-${post.origem}`}>{ROTULO_ORIGEM[post.origem]}</span>
+        )}
         {post.user_id === me && (
           <button
             type="button"
@@ -115,10 +160,10 @@ export function PostCard({ post, me }: { post: FeedPost; me: string }) {
               <Avatar src={repost.author?.avatar_url} name={repost.author?.name} size={24} />
               <span>{repost.author?.name ?? "Alguém"}</span>
             </Link>
-            <Conteudo html={repost.html} image_url={repost.image_url} />
+            <Conteudo html={repost.html} image_url={repost.image_url} musica={repost.musica} />
           </div>
         ) : (
-          <Conteudo html={post.html} image_url={post.image_url} />
+          <Conteudo html={post.html} image_url={post.image_url} musica={post.musica} />
         )}
       </div>
 

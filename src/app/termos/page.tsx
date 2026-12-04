@@ -50,18 +50,18 @@ export default function TermosPage() {
         <li>Divulgar dados pessoais de outras pessoas (endereço, telefone, documentos).</li>
         <li>Golpes, spam, links maliciosos e venda de produtos ou serviços ilegais.</li>
         <li>Incentivo à automutilação, ao suicídio ou à violência real.</li>
-        <li>Publicar conteúdo que viole direitos autorais de terceiros.</li>
+        <li>Publicar conteúdo que viole direitos autorais de terceiros. Ao postar uma música, use só um trecho curto da letra (alguns versos), com o nome da música e do artista, nunca a letra inteira nem arquivos de áudio.</li>
       </ul>
 
       <h2 id="conteudo-explicito">5. Conteúdo explícito e temas maduros no RP</h2>
       <p>
         <strong>O Vokki não permite conteúdo sexual explícito</strong>, em texto ou em imagem, em
-        nenhum lugar do site: perfis, posts, galeria, recados, rodas e comunidades,{" "}
+        nenhum lugar do site: perfis, posts, galeria, recados, rabiscos e comunidades,{" "}
         <strong>inclusive as privadas e as marcadas como +18</strong>. Uma comunidade ser privada
         não muda essa regra: o conteúdo continua hospedado no Vokki.
       </p>
 
-      <h3>O que é permitido em comunidades e rodas +18</h3>
+      <h3>O que é permitido em comunidades e rabiscos +18</h3>
       <ul>
         <li>Violência ficcional, lutas, terror, suspense e temas sombrios.</li>
         <li>Drama, romance, ciúme, flerte, beijos e tensão entre personagens.</li>

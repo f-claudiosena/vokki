@@ -19,9 +19,9 @@ type Roda = {
 
 function CartaoRoda({ r, me }: { r: Roda; me: string }) {
   return (
-    <Link href={`/rodas/${r.id}`} className="forum-topic roda-card">
+    <Link href={`/rabiscos/${r.id}`} className="forum-topic roda-card">
       <div className="topic-row-top">
-        <span className={`tipo-tag ${r.is_public ? "topico" : "trancado"}`}>{r.is_public ? "Pública" : "Privada"}</span>
+        <span className={`tipo-tag ${r.is_public ? "topico" : "trancado"}`}>{r.is_public ? "Público" : "Privado"}</span>
         {r.user_id === me && <span className="tipo-tag fixado">Sua</span>}
       </div>
       <h3 className="topic-row-title">{r.title}</h3>
@@ -77,13 +77,13 @@ export default async function RodasPage({ searchParams }: { searchParams: Promis
           <div className="view-title">{NOMES.rodas.titulo}</div>
           <div className="view-subtitle">{NOMES.rodas.descricao}</div>
         </div>
-        <Link href="/rodas/nova" className="btn btn-primary btn-inline">Nova roda</Link>
+        <Link href="/rabiscos/nova" className="btn btn-primary btn-inline">Novo rabisco</Link>
       </div>
 
       <div className="section-head">
-        <nav className="segmented" aria-label="Rodas">
-          <Link href="/rodas" className={!minhasAba ? "active" : ""} aria-current={!minhasAba ? "page" : undefined}>Explorar</Link>
-          <Link href="/rodas?aba=minhas" className={minhasAba ? "active" : ""} aria-current={minhasAba ? "page" : undefined}>Minhas</Link>
+        <nav className="segmented" aria-label="Rabiscos">
+          <Link href="/rabiscos" className={!minhasAba ? "active" : ""} aria-current={!minhasAba ? "page" : undefined}>Explorar</Link>
+          <Link href="/rabiscos?aba=minhas" className={minhasAba ? "active" : ""} aria-current={minhasAba ? "page" : undefined}>Minhas</Link>
         </nav>
         <EntrarCodigo />
       </div>
@@ -92,13 +92,13 @@ export default async function RodasPage({ searchParams }: { searchParams: Promis
         <>
           <form className="inline-search wide" role="search">
             {tag && <input type="hidden" name="tag" value={tag} />}
-            <input name="q" type="search" className="form-input" placeholder="Buscar pelo assunto" defaultValue={termo} aria-label="Buscar roda" />
+            <input name="q" type="search" className="form-input" placeholder="Buscar pelo assunto" defaultValue={termo} aria-label="Buscar rabisco" />
           </form>
           {populares.length > 0 && (
             <nav className="tags tag-cloud" aria-label="Hashtags populares">
-              {tag && <Link href="/rodas" className="tag ativa">#{tag} ×</Link>}
+              {tag && <Link href="/rabiscos" className="tag ativa">#{tag} ×</Link>}
               {populares.filter(([t]) => t !== tag).map(([t, n]) => (
-                <Link key={t} href={`/rodas?tag=${encodeURIComponent(t)}`} className="tag">#{t} <small>{n}</small></Link>
+                <Link key={t} href={`/rabiscos?tag=${encodeURIComponent(t)}`} className="tag">#{t} <small>{n}</small></Link>
               ))}
             </nav>
           )}
@@ -107,12 +107,12 @@ export default async function RodasPage({ searchParams }: { searchParams: Promis
 
       {erroBanco ? (
         <div className="empty-state">
-          <h3>Rodas públicas ainda não ativadas</h3>
-          <p>Falta rodar o SQL da fase 3 no Supabase. Suas rodas aparecem em “Minhas”.</p>
+          <h3>Rabiscos públicos ainda não ativados</h3>
+          <p>Falta rodar o SQL da fase 3 no Supabase. Seus rabiscos aparecem em “Minhas”.</p>
         </div>
       ) : rodas.length === 0 ? (
         <div className="empty-state">
-          <h3>{minhasAba ? "Você ainda não está em nenhuma roda" : tag ? `Nenhuma roda com #${tag}` : "Nenhuma roda pública ainda"}</h3>
+          <h3>{minhasAba ? "Você ainda não está em nenhum rabisco" : tag ? `Nenhum rabisco com #${tag}` : "Nenhum rabisco público ainda"}</h3>
           <p>Crie uma sobre um assunto que você gosta.</p>
         </div>
       ) : (

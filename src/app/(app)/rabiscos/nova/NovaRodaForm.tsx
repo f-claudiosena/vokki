@@ -5,7 +5,7 @@ import { criarRoda } from "../actions";
 
 export function NovaRodaForm() {
   return (
-    <FormAcao acao={criarRoda} className="panel form-stack" rotulo="Nova roda">
+    <FormAcao acao={criarRoda} className="panel form-stack" rotulo="Novo rabisco">
       {(pendente) => (
         <>
           <div className="form-group">
@@ -27,17 +27,17 @@ export function NovaRodaForm() {
             <div className="radio-cards">
               <label className="radio-card">
                 <input type="radio" name="visibilidade" value="publica" defaultChecked />
-                <span><strong>Pública</strong><small>Aparece em Explorar e qualquer pessoa participa.</small></span>
+                <span><strong>Público</strong><small>Aparece em Explorar e qualquer pessoa participa.</small></span>
               </label>
               <label className="radio-card">
                 <input type="radio" name="visibilidade" value="privada" />
-                <span><strong>Privada</strong><small>Só quem receber o código de 6 letras entra.</small></span>
+                <span><strong>Privado</strong><small>Só quem receber o código de 6 letras entra.</small></span>
               </label>
             </div>
           </fieldset>
           <div className="edit-actions">
             <button className="btn btn-primary btn-inline" type="submit" disabled={pendente}>
-              {pendente ? "Criando…" : "Criar roda"}
+              {pendente ? "Criando…" : "Criar rabisco"}
             </button>
           </div>
         </>

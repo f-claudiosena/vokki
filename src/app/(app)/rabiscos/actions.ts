@@ -31,13 +31,13 @@ export async function criarRoda(fd: FormData): Promise<Resultado> {
   for (let tentativa = 0; tentativa < 5; tentativa++) {
     const { data, error } = await supabase.from("topics").insert([{ ...linha, code: novoCodigo() }]).select("id").single();
     if (!error && data) {
-      revalidatePath("/rodas");
-      redirect(`/rodas/${data.id}`);
+      revalidatePath("/rabiscos");
+      redirect(`/rabiscos/${data.id}`);
     }
     if (error?.code !== "23505") {
       return { error: /column .* does not exist|schema cache/i.test(error?.message ?? "")
         ? "Recurso ainda não ativado no banco (falta rodar o SQL da fase 3)."
-        : "Não foi possível criar a roda." };
+        : "Não foi possível criar o rabisco." };
     }
   }
   return { error: "Não foi possível gerar um código. Tente de novo." };
@@ -49,8 +49,8 @@ export async function entrarPorCodigo(fd: FormData): Promise<Resultado> {
   if (!/^[A-Z0-9]{6}$/.test(codigo)) return { error: "O código tem 6 letras ou números." };
   const { data, error } = await supabase.rpc("vokki_entrar_roda", { p_codigo: codigo });
   if (error) return { error: erroRpc(error) };
-  revalidatePath("/rodas");
-  redirect(`/rodas/${data}`);
+  revalidatePath("/rabiscos");
+  redirect(`/rabiscos/${data}`);
 }
 
 export async function enviarMensagem(roda: string, fd: FormData): Promise<Resultado> {
@@ -72,7 +72,7 @@ export async function enviarMensagem(roda: string, fd: FormData): Promise<Result
       ? "Escolha uma faceta (falar como você mesmo exige o SQL da fase 3)."
       : "Não foi possível enviar." };
   }
-  revalidatePath(`/rodas/${roda}`);
+  revalidatePath(`/rabiscos/${roda}`);
   return { error: null };
 }
 
@@ -81,7 +81,7 @@ export async function apagarMensagem(roda: string, id: string): Promise<Resultad
   if (!me) return { error: "Sessão expirada." };
   const { data, error } = await supabase.from("messages").delete().eq("id", id).eq("user_id", me).select("id");
   if (error || !data?.length) return { error: "Não foi possível apagar." };
-  revalidatePath(`/rodas/${roda}`);
+  revalidatePath(`/rabiscos/${roda}`);
   return { error: null };
 }
 
@@ -90,8 +90,8 @@ export async function alternarVisibilidade(roda: string, publica: boolean): Prom
   if (!me) return { error: "Sessão expirada." };
   const { data, error } = await supabase.from("topics").update({ is_public: publica }).eq("id", roda).eq("user_id", me).select("id");
   if (error || !data?.length) return { error: "Não foi possível mudar." };
-  revalidatePath(`/rodas/${roda}`);
-  revalidatePath("/rodas");
+  revalidatePath(`/rabiscos/${roda}`);
+  revalidatePath("/rabiscos");
   return { error: null };
 }
 
@@ -102,8 +102,8 @@ export async function apagarRoda(roda: string): Promise<Resultado> {
   if (!dono) return { error: "Só quem criou pode apagar." };
   await supabase.from("messages").delete().eq("topic_id", roda);
   const { error } = await supabase.from("topics").delete().eq("id", roda).eq("user_id", me);
-  if (error) return { error: "Não foi possível apagar a roda." };
-  revalidatePath("/rodas");
+  if (error) return { error: "Não foi possível apagar o rabisco." };
+  revalidatePath("/rabiscos");
   return { error: null };
 }
 
@@ -115,6 +115,6 @@ export async function sairRoda(roda: string): Promise<Resultado> {
   const restantes = (perfil!.joined_topics as unknown[]).filter((t) => String(t) !== String(roda));
   const { error } = await supabase.from("profiles").update({ joined_topics: restantes }).eq("id", me);
   if (error) return { error: "Não foi possível sair." };
-  revalidatePath("/rodas");
+  revalidatePath("/rabiscos");
   return { error: null };
 }

@@ -9,7 +9,7 @@ export function EntrarCodigo() {
       {(pendente) => (
         <div className="codigo-linha">
           <input name="codigo" className="form-input codigo-input" placeholder="CÓDIGO" maxLength={6} required
-            aria-label="Código da roda privada" autoCapitalize="characters" autoComplete="off" />
+            aria-label="Código do rabisco privado" autoCapitalize="characters" autoComplete="off" />
           <button className="btn btn-secondary btn-inline" type="submit" disabled={pendente}>
             {pendente ? "…" : "Entrar"}
           </button>

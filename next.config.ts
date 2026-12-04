@@ -9,7 +9,9 @@ const nextConfig: NextConfig = {
   // Endereços antigos levam às seções novas.
   async redirects() {
     return [
-      { source: "/rabisco", destination: "/rodas", permanent: false },
+      { source: "/rabisco", destination: "/rabiscos", permanent: false },
+      { source: "/rodas", destination: "/rabiscos", permanent: false },
+      { source: "/rodas/:caminho*", destination: "/rabiscos/:caminho*", permanent: false },
       { source: "/realismo", destination: "/comunidades", permanent: false },
     ];
   },

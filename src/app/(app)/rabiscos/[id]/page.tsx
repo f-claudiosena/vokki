@@ -44,9 +44,9 @@ export default async function RodaPage({ params }: { params: Promise<{ id: strin
   if (!dono && !entrou && !roda.is_public) {
     return (
       <div className="empty-state">
-        <h3>Roda privada</h3>
-        <p>Peça o código de 6 letras a quem criou e use “Entrar” na página de Rodas.</p>
-        <p><Link href="/rodas" className="back-btn">← Rodas</Link></p>
+        <h3>Rabisco privado</h3>
+        <p>Peça o código de 6 letras a quem criou e use “Entrar” na página de Rabiscos.</p>
+        <p><Link href="/rabiscos" className="back-btn">← Rabiscos</Link></p>
       </div>
     );
   }
@@ -70,13 +70,13 @@ export default async function RodaPage({ params }: { params: Promise<{ id: strin
       <AoVivo rodaId={String(roda.id)} />
       <header className="panel roda-header">
         <div className="topic-row-top">
-          <span className={`tipo-tag ${roda.is_public ? "topico" : "trancado"}`}>{roda.is_public ? "Pública" : "Privada"}</span>
+          <span className={`tipo-tag ${roda.is_public ? "topico" : "trancado"}`}>{roda.is_public ? "Público" : "Privado"}</span>
           <span className="search-hint">por {dono ? "você" : criador?.name ?? "alguém"} · {formatDate(roda.created_at)}</span>
         </div>
         <h1 className="topico-titulo">{roda.title}</h1>
         {roda.description && <p className="roda-desc">{roda.description}</p>}
         {!!roda.tags?.length && (
-          <p className="tags">{(roda.tags as string[]).map((t) => <Link key={t} href={`/rodas?tag=${encodeURIComponent(t)}`} className="tag">#{t}</Link>)}</p>
+          <p className="tags">{(roda.tags as string[]).map((t) => <Link key={t} href={`/rabiscos?tag=${encodeURIComponent(t)}`} className="tag">#{t}</Link>)}</p>
         )}
         {(dono || entrou) && roda.code && (
           <p className="roda-codigo">Código para convidar: <strong className="codigo">{roda.code}</strong></p>
@@ -86,17 +86,17 @@ export default async function RodaPage({ params }: { params: Promise<{ id: strin
             <>
               {"is_public" in roda && (
                 <BotaoAcao acao={alternarVisibilidade.bind(null, String(roda.id), !roda.is_public)}
-                  confirmar={roda.is_public ? "Tornar privada? Só quem tem o código verá." : "Tornar pública? Aparecerá em Explorar."}>
-                  {roda.is_public ? "Tornar privada" : "Tornar pública"}
+                  confirmar={roda.is_public ? "Tornar privado? Só quem tem o código verá." : "Tornar público? Aparecerá em Explorar."}>
+                  {roda.is_public ? "Tornar privado" : "Tornar público"}
                 </BotaoAcao>
               )}
-              <BotaoAcao acao={apagarRoda.bind(null, String(roda.id))} confirmar="Apagar a roda e todas as mensagens?"
-                depois="/rodas" className="btn btn-secondary btn-inline btn-small perigo">Apagar roda</BotaoAcao>
+              <BotaoAcao acao={apagarRoda.bind(null, String(roda.id))} confirmar="Apagar o rabisco e todas as mensagens?"
+                depois="/rabiscos" className="btn btn-secondary btn-inline btn-small perigo">Apagar rabisco</BotaoAcao>
             </>
           ) : entrou ? (
-            <BotaoAcao acao={sairRoda.bind(null, String(roda.id))} confirmar="Sair desta roda?" depois="/rodas">Sair da roda</BotaoAcao>
+            <BotaoAcao acao={sairRoda.bind(null, String(roda.id))} confirmar="Sair deste rabisco?" depois="/rabiscos">Sair do rabisco</BotaoAcao>
           ) : null}
-          {!dono && <Denunciar tipo="roda" alvoId={String(roda.id)} texto="Denunciar roda" />}
+          {!dono && <Denunciar tipo="roda" alvoId={String(roda.id)} texto="Denunciar rabisco" />}
         </div>
       </header>
 
@@ -133,7 +133,7 @@ export default async function RodaPage({ params }: { params: Promise<{ id: strin
       </ol>
 
       <MensagemForm enviar={enviarMensagem.bind(null, String(roda.id))} facetas={minhasFacetas ?? []} />
-      <p><Link href="/rodas" className="back-btn">← Rodas</Link></p>
+      <p><Link href="/rabiscos" className="back-btn">← Rabiscos</Link></p>
     </div>
   );
 }
