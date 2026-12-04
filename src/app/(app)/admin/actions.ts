@@ -39,3 +39,13 @@ export async function suspenderConta(usuario: string, dias: number): Promise<Res
   revalidatePath("/admin");
   return { error: error ? semPermissao(error) : null };
 }
+
+/** Marca a conta como de menor de idade: fica bloqueada no aviso de idade e é desconectada. */
+export async function marcarMenor(usuario: string): Promise<Resultado> {
+  if (!UUID.test(usuario)) return { error: "Pessoa inválida." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("vokki_admin_marcar_menor", { p_user: usuario });
+  revalidatePath("/admin");
+  if (error?.code === "PGRST202") return { error: "Rode o sql/20261206_idade.sql no Supabase primeiro." };
+  return { error: error ? semPermissao(error) : null };
+}

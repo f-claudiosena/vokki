@@ -11,6 +11,7 @@ import { LastSeen } from "@/components/LastSeen";
 import { resolverTema } from "@/lib/temas";
 import { MigrarTemaAntigo } from "@/components/MigrarTemaAntigo";
 import { aceiteValido } from "@/lib/site";
+import { situacaoIdade } from "@/lib/idade";
 
 // Envolve todas as páginas logadas. Roda no servidor: garante o perfil uma vez
 // e conta as novidades do sino (pedidos, recados e comentários).
@@ -19,7 +20,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   // Confirmação de 18+ e aceite da versão atual dos Termos, uma vez por conta.
-  if (user.user_metadata?.vokki_menor || !aceiteValido(user.user_metadata?.vokki_aceite)) redirect("/bem-vindo");
+  // A idade vem do banco (o usuário não consegue alterá-la pelo navegador).
+  if (!aceiteValido(user.user_metadata?.vokki_aceite) || (await situacaoIdade(supabase, user)) !== "maior") redirect("/bem-vindo");
 
   const profile = await ensureProfile(supabase, user);
 

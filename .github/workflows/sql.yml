@@ -30,12 +30,17 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -q -f sql/20261204_fase3_comunidades_rodas.sql
       - name: Lançamento
         run: psql -v ON_ERROR_STOP=1 -q -f sql/20261205_lancamento.sql
+      - name: Idade
+        run: psql -v ON_ERROR_STOP=1 -q -f sql/20261206_idade.sql
       - name: Rodar de novo (os scripts devem ser repetíveis)
         run: |
           psql -v ON_ERROR_STOP=1 -q -f sql/20261203_fase2_integridade.sql
           psql -v ON_ERROR_STOP=1 -q -f sql/20261204_fase3_comunidades_rodas.sql
           psql -v ON_ERROR_STOP=1 -q -f sql/20261205_lancamento.sql
+          psql -v ON_ERROR_STOP=1 -q -f sql/20261206_idade.sql
       - name: Cenários
         run: psql -v ON_ERROR_STOP=1 -f sql/teste/cenarios.sql
       - name: Cenários do lançamento
         run: psql -v ON_ERROR_STOP=1 -f sql/teste/cenarios_lancamento.sql
+      - name: Cenários da idade
+        run: psql -v ON_ERROR_STOP=1 -f sql/teste/cenarios_idade.sql

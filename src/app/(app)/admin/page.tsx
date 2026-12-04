@@ -5,7 +5,7 @@ import { BotaoAcao } from "@/components/BotaoAcao";
 import { formatDate } from "@/lib/format";
 import { safeImageUrl } from "@/lib/safe";
 import { REMOVIVEIS, ROTULO_MOTIVO, ROTULO_TIPO, type TipoDenuncia } from "@/lib/denuncias";
-import { fecharDenuncia, removerConteudo, suspenderConta } from "./actions";
+import { fecharDenuncia, marcarMenor, removerConteudo, suspenderConta } from "./actions";
 
 export const metadata = { title: "Denúncias · Vokki" };
 
@@ -87,6 +87,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     <BotaoAcao acao={suspenderConta.bind(null, d.alvo_usuario, 7)} confirmar="Suspender a conta por 7 dias?">Suspender 7 dias</BotaoAcao>
                     <BotaoAcao acao={suspenderConta.bind(null, d.alvo_usuario, 36500)} confirmar="Banir a conta permanentemente?"
                       className="btn btn-secondary btn-inline btn-small perigo">Banir</BotaoAcao>
+                    {d.motivo === "menor" && (
+                      <BotaoAcao acao={marcarMenor.bind(null, d.alvo_usuario)}
+                        confirmar="Marcar esta conta como de menor de idade? Ela fica bloqueada e é desconectada."
+                        className="btn btn-secondary btn-inline btn-small perigo">Marcar como menor</BotaoAcao>
+                    )}
                   </>
                 )}
                 <BotaoAcao acao={fecharDenuncia.bind(null, d.id, "resolvida")}>Marcar resolvida</BotaoAcao>

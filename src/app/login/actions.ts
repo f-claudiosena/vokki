@@ -4,6 +4,15 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
+// Com o captcha ligado no Supabase, login e cadastro precisam do resultado do Turnstile.
+const CAPTCHA_LIGADO = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+const SEM_CAPTCHA = "Confirme a verificação \"não sou robô\" e tente de novo.";
+
+function lerCaptcha(fd: FormData): string | undefined {
+  return String(fd.get("captcha") ?? "").trim() || undefined;
+}
+const erroDeCaptcha = (e: { message?: string }) => /captcha/i.test(e.message ?? "");
+
 export type AuthState = {
   error: string | null;
   info?: string | null;
@@ -19,11 +28,14 @@ export async function login(
   if (!email || !password) {
     return { error: "Preencha e-mail e senha." };
   }
+  const captchaToken = lerCaptcha(formData);
+  if (CAPTCHA_LIGADO && !captchaToken) return { error: SEM_CAPTCHA };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
 
   if (error) {
+    if (erroDeCaptcha(error)) return { error: SEM_CAPTCHA };
     return { error: "E-mail ou senha incorretos." };
   }
 
@@ -44,15 +56,18 @@ export async function register(
   if (password.length < 6) {
     return { error: "A senha precisa ter pelo menos 6 caracteres." };
   }
+  const captchaToken = lerCaptcha(formData);
+  if (CAPTCHA_LIGADO && !captchaToken) return { error: SEM_CAPTCHA };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { name } },
+    options: { data: { name }, captchaToken },
   });
 
   if (error) {
+    if (erroDeCaptcha(error)) return { error: SEM_CAPTCHA };
     const msg = /already registered/i.test(error.message)
       ? "Este e-mail já tem conta. Use a aba Entrar."
       : error.message;

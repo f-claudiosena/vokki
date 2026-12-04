@@ -41,6 +41,7 @@ export default function PrivacidadePage() {
       <ul>
         <li><strong>Supabase</strong> (banco de dados, login e arquivos) e <strong>Vercel</strong> (hospedagem). Os servidores ficam fora do Brasil, o que é uma transferência internacional de dados (art. 33 da LGPD). Esses serviços seguem padrões de segurança reconhecidos.</li>
         <li><strong>Google</strong>, apenas se você escolher entrar com a conta Google.</li>
+        <li><strong>Cloudflare Turnstile</strong>, a verificação &quot;não sou robô&quot; do login e do cadastro. Ela analisa dados técnicos do navegador (como endereço IP) só para separar pessoas de robôs, sem publicidade.</li>
         <li><strong>Autoridades</strong>, quando a lei exigir, por exemplo por ordem judicial ou em casos de abuso contra menores.</li>
       </ul>
 

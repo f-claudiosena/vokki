@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { login, register, signInWithGoogle, type AuthState } from "./actions";
+import { Captcha } from "@/components/Captcha";
 
 const initialState: AuthState = { error: null };
 
@@ -57,6 +58,7 @@ export default function LoginPage() {
                 <label className="form-label">Senha</label>
                 <input className="form-input" type="password" name="password" required />
               </div>
+              <Captcha reiniciar={loginState} />
               {loginState.error && <p className="auth-error" role="alert">{loginState.error}</p>}
               <button className="btn btn-primary" type="submit" disabled={loginPending}>
                 {loginPending ? "Entrando..." : "Entrar"}
@@ -85,6 +87,7 @@ export default function LoginPage() {
                 <label className="form-label">Senha</label>
                 <input className="form-input" type="password" name="password" required minLength={6} />
               </div>
+              <Captcha reiniciar={registerState} />
               {registerState.error && <p className="auth-error" role="alert">{registerState.error}</p>}
               {registerState.info && <p className="auth-success">{registerState.info}</p>}
               <button className="btn btn-primary" type="submit" disabled={registerPending}>
